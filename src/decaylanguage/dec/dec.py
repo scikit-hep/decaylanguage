@@ -1616,7 +1616,7 @@ Continuing but be warned of possible side effects ..."""
             p_name: str,
             current_effective_bf: float = 1.0,
         ) -> dict[str, list[DecayModeDict]]:
-            info = []
+            info: list[DecayModeDict] = []
 
             for dm in self._find_decay_modes(p_name):
                 # Check the cut before extracting final states and model details.
@@ -1639,9 +1639,11 @@ Continuing but be warned of possible side effects ..."""
                             fs,
                             current_effective_bf=current_effective_bf * d["bf"],
                         )
+                        if not _info[fs]:
+                            if self._find_decay_modes(fs):
+                                break  # daughter had decays but all were filtered
+                            continue  # an empty decay table means stable
                         d["fs"][i] = _info  # type: ignore[index]
-                        if (minimum_effective_bf is not None) and (_info[fs] == []):
-                            break  # daughter had decays but all filtered, so skip
                     # if fs does not have decays defined in the parsed file
                     except DecayNotFound:
                         pass
