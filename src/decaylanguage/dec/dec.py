@@ -1538,8 +1538,8 @@ Continuing but be warned of possible side effects ..."""
         minimum_effective_bf: float | None, optional, default=None
             If provided, only decay chains where the product of branching
             fractions from the mother down to the stable particles
-            (the "effective branching fraction") is above this value will be
-            returned. This prunes less likely or negligible decay paths.
+            (the "effective branching fraction") is at least this value will
+            be returned. This prunes less likely or negligible decay paths.
 
         Returns
         -------
@@ -1601,14 +1601,14 @@ Continuing but be warned of possible side effects ..."""
             info = []
 
             for dm in self._find_decay_modes(p_name):
-                # Fetch details
-                d = self._decay_mode_details(dm, display_photos_keyword=False)
-
-                if (minimum_effective_bf is not None) and (
-                    d["bf"] * current_effective_bf < minimum_effective_bf
+                # Check the cut before extracting final states and model details.
+                if minimum_effective_bf is not None and (
+                    get_branching_fraction(dm) * current_effective_bf
+                    < minimum_effective_bf
                 ):
                     continue
 
+                d = self._decay_mode_details(dm, display_photos_keyword=False)
                 for i, fs in enumerate(d["fs"]):
                     if fs in stable_set:
                         continue
