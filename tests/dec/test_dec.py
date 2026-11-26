@@ -1675,7 +1675,7 @@ def test_Lark_DecayModelAliasReplacement_Transformer() -> None:
             Tree(
                 "decayline",
                 [
-                    Tree("value", [Token("SIGNED_NUMBER", "1.000")]),
+                    Tree("branching_fraction", [Token("NON_NEGATIVE_NUMBER", "1.000")]),
                     Tree("particle", [Token("LABEL", "anti-K0")]),
                     Tree("particle", [Token("LABEL", "e+")]),
                     Tree("particle", [Token("LABEL", "nu_e")]),
@@ -1719,7 +1719,7 @@ def test_Lark_DecayModelParamValueReplacement_Visitor_no_params() -> None:
             Tree(
                 "decayline",
                 [
-                    Tree("value", [Token("SIGNED_NUMBER", "1.0")]),
+                    Tree("branching_fraction", [Token("NON_NEGATIVE_NUMBER", "1.0")]),
                     Tree("particle", [Token("LABEL", "K-")]),
                     Tree("particle", [Token("LABEL", "pi+")]),
                     Tree("model", [Token("MODEL_NAME", "PHSP")]),
@@ -1744,7 +1744,7 @@ def test_Lark_DecayModelParamValueReplacement_Visitor_single_value() -> None:
             Tree(
                 "decayline",
                 [
-                    Tree("value", [Token("SIGNED_NUMBER", "1.0")]),
+                    Tree("branching_fraction", [Token("NON_NEGATIVE_NUMBER", "1.0")]),
                     Tree("particle", [Token("LABEL", "B0")]),
                     Tree("particle", [Token("LABEL", "anti-B0")]),
                     Tree(
@@ -1784,7 +1784,7 @@ def test_Lark_DecayModelParamValueReplacement_Visitor_list() -> None:
             Tree(
                 "decayline",
                 [
-                    Tree("value", [Token("SIGNED_NUMBER", "1.000")]),
+                    Tree("branching_fraction", [Token("NON_NEGATIVE_NUMBER", "1.000")]),
                     Tree("particle", [Token("LABEL", "MyFirstD*-")]),
                     Tree("particle", [Token("LABEL", "MySecondD*+")]),
                     Tree(
@@ -1830,7 +1830,7 @@ def test_Lark_ChargeConjugateReplacement_Visitor() -> None:
             Tree(
                 "decayline",
                 [
-                    Tree("value", [Token("SIGNED_NUMBER", "1.0")]),
+                    Tree("branching_fraction", [Token("NON_NEGATIVE_NUMBER", "1.0")]),
                     Tree("particle", [Token("LABEL", "K-")]),
                     Tree("particle", [Token("LABEL", "pi+")]),
                     Tree("model", [Token("MODEL_NAME", "PHSP")]),
@@ -1862,7 +1862,7 @@ def test_Lark_ChargeConjugateReplacement_Visitor_with_aliases() -> None:
             Tree(
                 "decayline",
                 [
-                    Tree("value", [Token("SIGNED_NUMBER", "1.0")]),
+                    Tree("branching_fraction", [Token("NON_NEGATIVE_NUMBER", "1.0")]),
                     Tree("particle", [Token("LABEL", "K-")]),
                     Tree("particle", [Token("LABEL", "pi+")]),
                     Tree("model", [Token("MODEL_NAME", "PHSP")]),
@@ -1928,7 +1928,9 @@ def test_BELLE2_decfile() -> None:
 
 
 def test_get_decay_mother_name_wrong_Tree() -> None:
-    bad = Tree("decayline", [Tree("value", [Token("SIGNED_NUMBER", "1.0")])])
+    bad = Tree(
+        "decayline", [Tree("branching_fraction", [Token("NON_NEGATIVE_NUMBER", "1.0")])]
+    )
     with pytest.raises(RuntimeError):
         get_decay_mother_name(bad)
 
