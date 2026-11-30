@@ -48,7 +48,7 @@ def _expand(
                 names.append(daughter)
                 subs.append(_expand(daughter, sub_modes))
         step = (
-            f"{mother} --> {' '.join(names)}",
+            f"{mother} -> {' '.join(names)}",
             mode["model"],
             _params(mode["model_params"]),
         )
@@ -83,7 +83,7 @@ def decay_chain_to_dataframe(
     >>> dc = DecayChain('D0', {'D0': dm1, 'K_S0': dm2})
     >>> df = decay_chain_to_dataframe(dc)
     >>> df["Decay"].tolist()
-    ['D0 --> K_S0 pi+ pi- ; K_S0 --> pi+ pi-']
+    ['D0 -> K_S0 pi+ pi- ; K_S0 -> pi+ pi-']
     >>> df["BF"].round(6).tolist()
     [0.019376]
     >>> df["Model"].tolist()  # the K_S0 decay used no model
