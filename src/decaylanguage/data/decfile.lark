@@ -44,10 +44,7 @@ boolean_photos : "yesPhotos" -> yes
 
 decay : "Decay" particle _NEWLINE+ decayline* "Enddecay"
 decayline : branching_fraction particle* photos? model _NEWLINE+
-value : SIGNED_NUMBER
-// A branching fraction is physically non-negative; the optional leading '+'
-// keeps formats such as '+0.5' valid, while a '-' cannot be matched here.
-branching_fraction : NON_NEG_NUMBER
+branching_fraction : NON_NEGATIVE_NUMBER
 photos : "PHOTOS"
 
 copydecay : "CopyDecay" label label
@@ -55,6 +52,7 @@ copydecay : "CopyDecay" label label
 label : LABEL
 particle : LABEL // Add full particle parsing here
 model_label : LABEL
+value : SIGNED_NUMBER
 
 model_alias : "ModelAlias" model_label alias_model
 // Here the model begins immediately after the alias name, so an unregistered
@@ -77,9 +75,11 @@ MODEL_NAME.2 : "MODEL_NAME_PLACEHOLDER"/\b/
 %import common.SIGNED_NUMBER
 %import common.NUMBER
 
-NON_NEG_NUMBER: ["+"] NUMBER
+// A branching fraction is physically non-negative; the optional leading '+'
+// keeps formats such as '+0.5' valid, while a '-' cannot be matched here.
+NON_NEGATIVE_NUMBER: ["+"] NUMBER
 
-// Note: NON_NEG_NUMBER is a strict subset of SIGNED_NUMBER, so distinguishing
+// Note: NON_NEGATIVE_NUMBER is a strict subset of SIGNED_NUMBER, so distinguishing
 // the two requires a lexer that knows the parser context ('contextual', the
 // 'auto' default for LALR, or 'dynamic'); the 'basic' lexer cannot.
 
