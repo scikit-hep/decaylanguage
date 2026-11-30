@@ -93,6 +93,9 @@ def test_get_branching_fraction_malformed_input():
     # Regression test: malformed input raises AttributeError/IndexError/
     # ValueError, which used to escape the (dead) "except RuntimeError" and was
     # never re-raised as the friendly RuntimeError.
-    bad = Tree("decayline", [Tree("value", [Token("SIGNED_NUMBER", "not-a-number")])])
+    bad = Tree(
+        "decayline",
+        [Tree("branching_fraction", [Token("NON_NEGATIVE_NUMBER", "not-a-number")])],
+    )
     with pytest.raises(RuntimeError):
         get_branching_fraction(bad)

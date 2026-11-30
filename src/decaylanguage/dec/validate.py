@@ -280,12 +280,25 @@ def _format_syntax_error(
         detail = f"Unexpected character {exc.char!r}"
         expected = exc.allowed or ()
 
+    # A negative branching fraction fails at the start of a decay line, where
+    # many other statements could begin; name the actual problem instead of
+    # listing every alternative.
+    if "NON_NEGATIVE_NUMBER" in set(expected) and (
+        (isinstance(exc, UnexpectedToken) and exc.token.value.startswith("-"))
+        or (isinstance(exc, UnexpectedCharacters) and exc.char == "-")
+    ):
+        return (
+            f"{type(exc).__name__}: {detail}; "
+            "a branching fraction must be a non-negative number"
+        )
+
     # Literal keywords and punctuation come from the grammar. Only regex
     # terminals and the synthetic EOF token need semantic descriptions.
     token_labels = {
         "$END": "end of file",
         "_NEWLINE": "a newline",
         "SIGNED_NUMBER": "a number",
+        "NON_NEGATIVE_NUMBER": "a non-negative number",
         "INT": "an integer",
         "LABEL": "a name",
         "MODEL_NAME": "a registered decay model",

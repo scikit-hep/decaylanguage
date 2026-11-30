@@ -635,7 +635,10 @@ class DecFileParser:
         parser: str, optional, default='lalr'
             The Lark parser engine name.
         lexer: str, optional, default='auto'
-            The Lark parser lexer mode to use.
+            The Lark parser lexer mode to use. Note that the grammar
+            distinguishes signed from non-negative numbers, so a lexer aware
+            of the parser state is required: 'contextual' (the 'auto' default
+            for LALR) or 'dynamic'. The 'basic' lexer is not supported.
         options: keyword arguments, optional
             Extra options to pass on to the parsing algorithm.
 
@@ -1665,7 +1668,7 @@ class DecayModelParamValueReplacement(Visitor[Token]):  # type: ignore[misc]
     >>> from lark import Tree, Token
     >>> ...  # doctest: +SKIP
     >>> t = Tree('decay', [Tree('particle', [Token('LABEL', 'Upsilon(4S)')]),
-    ...         Tree('decayline', [Tree('value', [Token('SIGNED_NUMBER', '1.0')]),
+    ...         Tree('decayline', [Tree('branching_fraction', [Token('NON_NEGATIVE_NUMBER', '1.0')]),
     ...         Tree('particle', [Token('LABEL', 'B0')]),
     ...         Tree('particle', [Token('LABEL', 'anti-B0')]),
     ...         Tree('model', [Token('MODEL_NAME', 'VSS_BMIX'),
@@ -1673,7 +1676,7 @@ class DecayModelParamValueReplacement(Visitor[Token]):  # type: ignore[misc]
     >>> dict_define_defs = {'dm': 0.507e12}
     >>> DecayModelParamValueReplacement(define_defs=dict_define_defs).visit(t)    # doctest: +NORMALIZE_WHITESPACE
     Tree('decay', [Tree('particle', [Token('LABEL', 'Upsilon(4S)')]),
-    Tree('decayline', [Tree('value', [Token('SIGNED_NUMBER', '1.0')]),
+    Tree('decayline', [Tree('branching_fraction', [Token('NON_NEGATIVE_NUMBER', '1.0')]),
     Tree('particle', [Token('LABEL', 'B0')]),
     Tree('particle', [Token('LABEL', 'anti-B0')]),
     Tree('model', [Token('MODEL_NAME', 'VSS_BMIX'),
@@ -1734,11 +1737,11 @@ class ChargeConjugateReplacement(Visitor[Token]):  # type: ignore[misc]
     >>> from lark import Tree, Token
     >>> ...    # doctest: +SKIP
     >>> t = Tree('decay', [Tree('particle', [Token('LABEL', 'D0')]), Tree('decayline', [Tree
-    ... ('value', [Token('SIGNED_NUMBER', '1.0')]), Tree('particle', [Token('LABEL', 'K-')]),
+    ... ('branching_fraction', [Token('NON_NEGATIVE_NUMBER', '1.0')]), Tree('particle', [Token('LABEL', 'K-')]),
     ... Tree('particle', [Token('LABEL', 'pi+')]), Tree('model', [Token('MODEL_NAME', 'PHSP')])])])
     >>> ChargeConjugateReplacement().visit(t)    # doctest: +NORMALIZE_WHITESPACE
     Tree('decay', [Tree('particle', [Token('LABEL', 'anti-D0')]),
-    Tree('decayline', [Tree('value', [Token('SIGNED_NUMBER', '1.0')]),
+    Tree('decayline', [Tree('branching_fraction', [Token('NON_NEGATIVE_NUMBER', '1.0')]),
     Tree('particle', [Token('LABEL', 'K+')]),
     Tree('particle', [Token('LABEL', 'pi-')]),
     Tree('model', [Token('MODEL_NAME', 'PHSP')])])])
