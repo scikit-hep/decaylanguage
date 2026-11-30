@@ -1260,7 +1260,7 @@ class DecayChain:
         >>> dc = DecayChain('D0', {'D0': dm1, 'K_S0': dm2})
         >>> df = dc.to_dataframe(show_models=False, show_model_params=False)
         >>> df["Decay"].tolist()
-        ['D0 --> K_S0 pi+ pi- ; K_S0 --> pi+ pi-']
+        ['D0 -> K_S0 pi+ pi- ; K_S0 -> pi+ pi-']
         >>> df["BF"].round(6).tolist()
         [0.019376]
         """
