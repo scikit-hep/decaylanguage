@@ -79,15 +79,18 @@ def decay_chain_to_dataframe(
     --------
     >>> from decaylanguage import DecayChain, DecayMode
     >>> dm1 = DecayMode(0.028, 'K_S0 pi+ pi-', model='PHSP')
-    >>> dm2 = DecayMode(0.692, 'pi+ pi-')
+    >>> dm2 = DecayMode(0.692, 'pi+ pi-', model='TAUHADNU',
+    ...                 model_params=[-0.108, 0.775])
     >>> dc = DecayChain('D0', {'D0': dm1, 'K_S0': dm2})
     >>> df = decay_chain_to_dataframe(dc)
     >>> df["Decay"].tolist()
     ['D0 -> K_S0 pi+ pi- ; K_S0 -> pi+ pi-']
     >>> df["Effective BF"].round(6).tolist()
     [0.019376]
-    >>> df["Model"].tolist()  # the K_S0 decay used no model
-    ['PHSP ; ']
+    >>> df["Model"].tolist()
+    ['PHSP ; TAUHADNU']
+    >>> df["Model params"].tolist()
+    [' ; -0.108 0.775']
 
     Decay models and their parameters can be added as extra columns with
     ``show_models=True`` and ``show_model_params=True`` (the defaults).
@@ -107,11 +110,14 @@ def decay_chain_to_dataframe(
 
     Notes
     -----
-    The ``Model`` and ``Model params`` columns join the values of every
-    decay along the chain with ``" ; "``, in chain order. Empty entries
-    are preserved, so the position of each value identifies which part
-    of the decay chain it belongs to (e.g. ``"PHSP ; "`` means the
-    first decay used ``PHSP`` and a sub-decay used no model).
+    Reading the ``Model`` and ``Model params`` columns: split each on
+    ``" ; "`` and the entries line up one-to-one with the decays in
+    ``Decay`` (same order: mother first, then sub-decays), with the
+    ``Model params`` entry giving the parameters of the ``Model``
+    entry at the same position. An empty entry means that decay has
+    no model (``Model``) or no parameters (``Model params``) — e.g.
+    ``"PHSP ; "`` is a ``PHSP`` decay followed by a sub-decay with
+    no model.
 
     Returns
     -------
