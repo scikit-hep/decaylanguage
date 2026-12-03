@@ -31,13 +31,13 @@ def test_table_without_models():
         show_model_params=False,
     )
 
-    assert list(table.columns) == ["Decay", "BF"]
+    assert list(table.columns) == ["Decay", "Effective BF"]
     assert list(table["Decay"]) == [
         "D*+ -> D0 pi+",
         "D*+ -> D+ pi0",
         "D*+ -> D+ gamma",
     ]
-    assert list(table["BF"]) == [0.677, 0.307, 0.016]
+    assert list(table["Effective BF"]) == [0.677, 0.307, 0.016]
 
 
 def test_table_with_models_and_model_params():
@@ -45,7 +45,7 @@ def test_table_with_models_and_model_params():
         _dst_chain("D*+", stable_particles=["D+", "D0", "pi0"])
     )
 
-    assert list(table.columns) == ["Decay", "BF", "Model", "Model params"]
+    assert list(table.columns) == ["Decay", "Effective BF", "Model", "Model params"]
     assert list(table["Model"]) == ["VSS", "VSS", "VSP_PWAVE"]
     assert list(table["Model params"]) == ["", "", ""]
 
@@ -56,7 +56,7 @@ def test_table_without_models_but_with_model_params():
         show_models=False,
     )
 
-    assert list(table.columns) == ["Decay", "BF", "Model params"]
+    assert list(table.columns) == ["Decay", "Effective BF", "Model params"]
     assert list(table["Model params"]) == ["", "", ""]
 
 
@@ -65,17 +65,17 @@ def test_table_full_dst_chain_cross_product():
 
     # 1 (D0 pi+) + 4 x 4 (D+ pi0, two independent pi0s) + 4 (D+ gamma) rows.
     assert table.shape == (21, 4)
-    assert table["BF"].sum() == approx(1.0)
+    assert table["Effective BF"].sum() == approx(1.0)
 
     assert table["Decay"].iloc[0] == "D*+ -> D0 pi+ ; D0 -> K- pi+"
-    assert table["BF"].iloc[0] == approx(0.677)
+    assert table["Effective BF"].iloc[0] == approx(0.677)
     assert table["Model"].iloc[0] == "VSS ; PHSP"
     assert table["Model params"].iloc[0] == " ; "
 
     assert table["Decay"].iloc[1] == (
         "D*+ -> D+ pi0 ; D+ -> K- pi+ pi+ pi0 ; pi0 -> gamma gamma ; pi0 -> gamma gamma"
     )
-    assert table["BF"].iloc[1] == approx(0.307 * 0.988228297**2)
+    assert table["Effective BF"].iloc[1] == approx(0.307 * 0.988228297**2)
     assert table["Model"].iloc[1] == "VSS ; PHSP ; PHSP ; PHSP"
     assert table["Model params"].iloc[1] == " ;  ;  ; "
 
@@ -92,7 +92,7 @@ def test_table_model_params_from_multiline_model():
     table = decay_chain_to_dataframe(parser.build_decay_chains("B+"))
 
     assert list(table["Decay"]) == ["B+ -> K+ K- pi+"]
-    assert list(table["BF"]) == [1.0]
+    assert list(table["Effective BF"]) == [1.0]
     assert list(table["Model"]) == ["PTO3P"]
     assert (
         table["Model params"]
@@ -114,7 +114,7 @@ def test_table_preserves_empty_model_entries():
     table = decay_chain_to_dataframe(dc)
 
     assert list(table["Decay"]) == ["D0 -> K_S0 pi+ pi- ; K_S0 -> pi+ pi-"]
-    assert list(table["BF"]) == [approx(0.028 * 0.692)]
+    assert list(table["Effective BF"]) == [approx(0.028 * 0.692)]
     assert list(table["Model"]) == ["PHSP ; "]
     assert list(table["Model params"]) == [" ; "]
 
@@ -128,7 +128,7 @@ def test_table_accepts_decay_chain_object():
     table = decay_chain_to_dataframe(dc, show_models=False, show_model_params=False)
 
     assert list(table["Decay"]) == ["D*+ -> D0 pi+"]
-    assert list(table["BF"]) == [0.677]
+    assert list(table["Effective BF"]) == [0.677]
 
 
 def test_decay_chain_to_dataframe_method():
@@ -139,21 +139,21 @@ def test_decay_chain_to_dataframe_method():
 
     table = dc.to_dataframe(show_models=False, show_model_params=False)
 
-    assert list(table.columns) == ["Decay", "BF"]
+    assert list(table.columns) == ["Decay", "Effective BF"]
     assert list(table["Decay"]) == ["D*+ -> D0 pi+"]
 
 
 def test_table_empty_modes_gives_empty_table_with_columns():
     table = decay_chain_to_dataframe(_dst_chain("D*+", minimum_effective_bf=0.8))
 
-    assert list(table.columns) == ["Decay", "BF", "Model", "Model params"]
+    assert list(table.columns) == ["Decay", "Effective BF", "Model", "Model params"]
     assert len(table) == 0
 
 
 def test_table_empty_chain_gives_empty_table_with_columns():
     table = decay_chain_to_dataframe({})
 
-    assert list(table.columns) == ["Decay", "BF", "Model", "Model params"]
+    assert list(table.columns) == ["Decay", "Effective BF", "Model", "Model params"]
     assert len(table) == 0
 
 
