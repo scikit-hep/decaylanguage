@@ -71,7 +71,7 @@ def decay_chain_to_dataframe(
     Each row corresponds to one fully expanded decay chain, i.e. one
     combination of decay modes obtained by choosing one mode for the
     mother particle and, recursively, one mode for every decaying
-    daughter. The ``BF`` column is the effective branching fraction:
+    daughter. The ``Effective BF`` column is the effective branching fraction:
     the product of the branching fractions of all modes along the chain.
     An empty decay chain gives an empty table with the requested columns.
 
@@ -84,7 +84,7 @@ def decay_chain_to_dataframe(
     >>> df = decay_chain_to_dataframe(dc)
     >>> df["Decay"].tolist()
     ['D0 -> K_S0 pi+ pi- ; K_S0 -> pi+ pi-']
-    >>> df["BF"].round(6).tolist()
+    >>> df["Effective BF"].round(6).tolist()
     [0.019376]
     >>> df["Model"].tolist()  # the K_S0 decay used no model
     ['PHSP ; ']
@@ -116,7 +116,7 @@ def decay_chain_to_dataframe(
     Returns
     -------
     pandas.DataFrame
-        A table with columns ``Decay`` and ``BF``, plus optionally
+        A table with columns ``Decay`` and ``Effective BF``, plus optionally
         ``Model`` and ``Model params``.
 
     Raises
@@ -151,6 +151,8 @@ def decay_chain_to_dataframe(
             rows.append(
                 (" ; ".join(decays), bf, " ; ".join(models), " ; ".join(params))
             )
-    columns = ["Decay", "BF"]
+    columns = ["Decay", "Effective BF"]
     columns += ["Model"] * show_models + ["Model params"] * show_model_params
-    return pd.DataFrame(rows, columns=["Decay", "BF", "Model", "Model params"])[columns]
+    return pd.DataFrame(
+        rows, columns=["Decay", "Effective BF", "Model", "Model params"]
+    )[columns]
