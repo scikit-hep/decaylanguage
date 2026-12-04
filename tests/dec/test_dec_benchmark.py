@@ -16,11 +16,26 @@ from decaylanguage.dec.dec import (
 DIR = Path(__file__).parent.resolve()
 
 
-@pytest.fixture
-def belle2_dec_file():
-    p = DecFileParser(DIR / "../../src/decaylanguage/data/DECAY_BELLE2.DEC")
+def parse_dec_file_benchmark(path: Path):
+    p = DecFileParser(path)
     p.parse()
     return p
+
+
+@pytest.mark.benchmark
+def test_parse_large_belle2_dec_file_benchmark(benchmark, belle2_dec_file_path: Path):
+    result = benchmark.pedantic(
+        parse_dec_file_benchmark, args=(belle2_dec_file_path,), rounds=3
+    )
+    assert result._parsed_decays
+
+
+@pytest.mark.benchmark
+@pytest.mark.filterwarnings("ignore::decaylanguage.dec.dec.MisconfiguredAliasWarning")
+def test_parse_large_lhcb_dec_file_benchmark(benchmark):
+    path = DIR / "../../src/decaylanguage/data/DECAY_LHCB.DEC"
+    result = benchmark.pedantic(parse_dec_file_benchmark, args=(path,), rounds=3)
+    assert result._parsed_decays
 
 
 def build_decay_chains_benchmark(p):

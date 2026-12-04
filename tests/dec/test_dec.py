@@ -1920,11 +1920,8 @@ def test_main_DECAYdotDEC_file() -> None:
     assert p.number_of_decays == 510
 
 
-def test_BELLE2_decfile() -> None:
-    p = DecFileParser(DIR / "../../src/decaylanguage/data/DECAY_BELLE2.DEC")
-    p.parse()
-
-    assert p.number_of_decays == 363
+def test_BELLE2_decfile(belle2_dec_file: DecFileParser) -> None:
+    assert belle2_dec_file.number_of_decays == 363
 
 
 def test_get_decay_mother_name_wrong_Tree() -> None:
