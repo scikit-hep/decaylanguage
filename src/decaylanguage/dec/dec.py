@@ -46,7 +46,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable
 from functools import cache
 from io import StringIO
-from itertools import chain, zip_longest
+from itertools import chain, groupby, zip_longest
 from pathlib import Path
 from typing import Any, Self
 
@@ -173,6 +173,22 @@ class SelfChargeConjWarning(DecFileWarning):
     code = "DLW012"
 
 
+def _factor_model_names(names: list[str]) -> str:
+    """Factor shared prefixes in sorted, distinct model names."""
+    alternatives: list[str] = [
+        re.escape(prefix) + _factor_model_names([name[1:] for name in matches])
+        for prefix, matches in groupby(names, key=lambda name: name[:1])
+        if prefix
+    ]
+    if not alternatives:
+        return ""
+    if not names[0]:
+        return f"(?:{'|'.join(alternatives)})?"
+    if len(alternatives) == 1:
+        return alternatives[0]
+    return f"(?:{'|'.join(alternatives)})"
+
+
 @cache
 def _build_lark_parser(
     grammar: str,
@@ -190,14 +206,23 @@ def _build_lark_parser(
     A cached Lark parser is safe to reuse across ``.parse()`` calls: parsing
     produces a fresh tree each time and does not mutate the parser.
     """
-    # Build the model regex alternation once.
-    modelstr = rf"(?:{'|'.join(re.escape(dm) for dm in sorted(decay_models, key=len, reverse=True))})"
 
     def edit_model_name_terminals(t: TerminalDef) -> None:
-        if t.name == "MODEL_NAME":
-            t.pattern.value = t.pattern.value.replace(
-                "MODEL_NAME_PLACEHOLDER", modelstr
+        if t.name != "MODEL_NAME":
+            return
+        if (
+            decay_models == known_decay_models
+            and t.pattern.value == r"MODEL_NAME_PLACEHOLDER\b"
+            and not t.pattern.flags
+        ):
+            model_names = _factor_model_names(sorted(decay_models))
+        else:
+            model_names = "|".join(
+                re.escape(name) for name in sorted(decay_models, key=len, reverse=True)
             )
+        t.pattern.value = t.pattern.value.replace(
+            "MODEL_NAME_PLACEHOLDER", f"(?:{model_names})"
+        )
 
     return Lark(
         grammar,
