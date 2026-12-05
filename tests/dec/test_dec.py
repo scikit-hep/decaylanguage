@@ -1917,7 +1917,7 @@ def test_main_DECAYdotDEC_file() -> None:
     with pytest.warns(MisconfiguredAliasWarning) as _record:
         p.parse()
 
-    assert p.number_of_decays == 510
+    assert p.number_of_decays == 512
 
 
 def test_BELLE2_decfile(belle2_dec_file: DecFileParser) -> None:
