@@ -265,6 +265,9 @@ ChargeConj Sigma_b0sig          anti-Sigma_b0sig
 Alias      Sigma_b+sig          Sigma_b+
 Alias      anti-Sigma_b-sig     anti-Sigma_b-
 ChargeConj Sigma_b+sig          anti-Sigma_b-sig
+Alias      Xi_bb0sig            Xi_bb0
+Alias      anti-Xi_bb0sig       anti-Xi_bb0
+ChargeConj Xi_bb0sig            anti-Xi_bb0sig
 Alias      Xi_bc0sig            Xi_bc0
 Alias      anti-Xi_bc0sig       anti-Xi_bc0
 ChargeConj Xi_bc0sig            anti-Xi_bc0sig
@@ -283,6 +286,9 @@ ChargeConj Xi0sig               anti-Xi0sig
 Alias      Xi*-sig              Xi*-
 Alias      anti-Xi*+sig         anti-Xi*+
 ChargeConj Xi*-sig              anti-Xi*+sig
+Alias      Sigma*-sig           Sigma*-
+Alias      anti-Sigma*+sig      anti-Sigma*+
+ChargeConj Sigma*-sig           anti-Sigma*+sig
 Alias      Omega_cc+sig         Omega_cc+
 Alias      anti-Omega_cc-sig    anti-Omega_cc-
 ChargeConj Omega_cc+sig         anti-Omega_cc-sig
@@ -5415,7 +5421,7 @@ Decay anti-B_s0
 0.002134188 anti-u s c anti-s PYTHIA 65;
 0.000409355 anti-u c s anti-s PYTHIA 23;
 # and some c cbar d stuff as well as c cbar s
-0.005383677 anti-c d c anti-s PYTHIA 43;
+0.005383677 anti-c s c anti-s PYTHIA 43;
 0.001466318 anti-c d c anti-s PYTHIA 43;
 # and some miscellaneous charmless stuff
 0.003516814 anti-u u d anti-s PYTHIA 23;
@@ -5921,7 +5927,7 @@ Decay B_s0
 0.002134188 u anti-s anti-c s PYTHIA 65;
 0.000409355 u anti-c anti-s s PYTHIA 23;
 # and some c cbar d stuff as well as c cbar s
-0.005383677 c anti-d anti-c s PYTHIA 43;
+0.005383677 c anti-s anti-c s PYTHIA 43;
 0.001466318 c anti-d anti-c s PYTHIA 43;
 # and some miscellaneous charmless stuff
 0.003516814 u anti-u anti-d s PYTHIA 23;
@@ -7248,7 +7254,7 @@ Decay D*(2S)-
 Enddecay
 #
 #
-#  Strange Mesons updated to PDG 2008
+#  Strange Mesons updated to PDG 2008 and SL decays EvtGen model updated in 2026
 #
 #
 Decay K_S0
@@ -7259,10 +7265,10 @@ Decay K_S0
 0.000042831 pi+     pi-     e+      e-                      PHSP;  #[New mode added] #[Reconstructed PDG2011]
 0.000000025 pi0     gamma   gamma                           PHSP;  #[New mode added] #[Reconstructed PDG2011]
 0.000002399 gamma   gamma                                   PHSP;  #[New mode added] #[Reconstructed PDG2011]
-0.000344328 pi+     e-      anti-nu_e                       PHSP;  #[New mode added] #[Reconstructed PDG2011]
-0.000344328 pi-     e+      nu_e                            PHSP;  #[New mode added] #[Reconstructed PDG2011]
-0.000235400 pi+     mu-     anti-nu_mu                      PHSP;  #[New mode added] #TP manually added 9/1/2011 according to pdg
-0.000235400 pi-     mu+     nu_mu                           PHSP;  #[New mode added] #TP manually added 9/1/2011 according to pdg
+0.000344328 pi+     e-      anti-nu_e  SLPOLE 1.0 0.308123346861 0.134918174885 -1.0 1.0 0.183933367536 0.0 -1.0;#[Reconstructed PDG2011]
+0.000344328 pi-     e+      nu_e       SLPOLE 1.0 0.308123346861 0.134918174885 -1.0 1.0 0.183933367536 0.0 -1.0;#[Reconstructed PDG2011]
+0.000235400 pi+     mu-     anti-nu_mu SLPOLE 1.0 0.308123346861 0.134918174885 -1.0 1.0 0.183933367536 0.0 -1.0;#TP manually added 9/1/2011 according to pdg
+0.000235400 pi-     mu+     nu_mu      SLPOLE 1.0 0.308123346861 0.134918174885 -1.0 1.0 0.183933367536 0.0 -1.0;#TP manually added 9/1/2011 according to pdg
 Enddecay
 #
 #  K_L0 is decayed in GEANT
@@ -10654,8 +10660,8 @@ Decay anti-Xi_cc*--
   0.08 e-  anti-nu_e  anti-Xi_c-   PHSP;
   0.08 mu- anti-nu_mu anti-Xi_c-   PHSP;
 0.51 anti-u d anti-s anti-cu_0 PYTHIA 42;
-0.25 anti-u d anti-s anti-cu_0 PYTHIA 42;
-0.05 anti-u s anti-s anti-cu_1 PYTHIA 42;
+0.25 anti-u d anti-s anti-cu_1 PYTHIA 42;
+0.05 anti-u s anti-s anti-cu_0 PYTHIA 42;
 0.03 anti-u s anti-s anti-cu_1 PYTHIA 42;
 Enddecay
 
@@ -10672,8 +10678,8 @@ Decay anti-Xi_cc--
   0.08 e-  anti-nu_e  anti-Xi_c-   PHSP;
   0.08 mu- anti-nu_mu anti-Xi_c-   PHSP;
 0.51 anti-u d anti-s anti-cu_0 PYTHIA 42;
-0.25 anti-u d anti-s anti-cu_0 PYTHIA 42;
-0.05 anti-u s anti-s anti-cu_1 PYTHIA 42;
+0.25 anti-u d anti-s anti-cu_1 PYTHIA 42;
+0.05 anti-u s anti-s anti-cu_0 PYTHIA 42;
 0.03 anti-u s anti-s anti-cu_1 PYTHIA 42;
 Enddecay
 
@@ -10771,6 +10777,24 @@ Decay anti-Xi_bc0
 0.098 c anti-s anti-c anti-c anti-d PYTHIA 23 ;
 0.269 d anti-u anti-s anti-b anti-d PYTHIA 23 ;
 0.310 anti-c anti-s anti-d PYTHIA 42 ;
+Enddecay
+
+Decay Xi_bb0
+0.1 e-  anti-nu_e c b u PYTHIA 23 ;
+0.1 mu- anti-nu_mu c b u PYTHIA 23 ;
+0.05 tau-  anti-nu_tau c b u PYTHIA 23 ;
+0.5 anti-u d c b u PYTHIA 23 ;
+0.2 anti-c s c b u PYTHIA 23 ;
+0.05 b s u PYTHIA 42 ;
+Enddecay
+
+Decay anti-Xi_bb0
+0.1 e+  nu_e anti-c anti-b anti-u PYTHIA 23 ;
+0.1 mu+ nu_mu anti-c anti-b anti-u PYTHIA 23 ;
+0.05 tau+  nu_tau anti-c anti-b anti-u PYTHIA 23 ;
+0.5 u anti-d anti-c anti-b anti-u PYTHIA 23 ;
+0.2 c anti-s anti-c anti-b anti-u PYTHIA 23 ;
+0.05 anti-b anti-s anti-u PYTHIA 42 ;
 Enddecay
 
 
