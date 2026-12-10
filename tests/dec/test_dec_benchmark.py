@@ -44,6 +44,7 @@ def build_decay_chains_benchmark(p):
 
 @pytest.mark.benchmark
 def test_build_decay_chains_benchmark(belle2_dec_file, benchmark):
+    build_decay_chains_benchmark(belle2_dec_file)  # warm-up: build decay-mode index
     result = benchmark.pedantic(
         build_decay_chains_benchmark, args=(belle2_dec_file,), rounds=3
     )
@@ -56,6 +57,9 @@ def build_decay_chains_minimum_effective_bf_benchmark(p):
 
 @pytest.mark.benchmark
 def test_build_decay_chains_min_bf_benchmark(belle2_dec_file, benchmark):
+    build_decay_chains_minimum_effective_bf_benchmark(
+        belle2_dec_file
+    )  # warm-up: build decay-mode index
     result = benchmark.pedantic(
         build_decay_chains_minimum_effective_bf_benchmark,
         args=(belle2_dec_file,),
