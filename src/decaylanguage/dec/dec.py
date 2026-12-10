@@ -161,6 +161,10 @@ class MissingCopyDecaySourceWarning(DecFileWarning):
     code = "DLW006"
 
 
+class RedundantChargeConjugateDecayWarning(DecFileWarning):
+    code = "DLW007"
+
+
 class MisconfiguredAliasWarning(DecFileWarning):
     code = "DLW010"
 
@@ -327,7 +331,12 @@ class DecFileParser:
 
         return _cls
 
-    def parse(self, include_ccdecays: bool = True) -> None:
+    def parse(
+        self,
+        include_ccdecays: bool = True,
+        *,
+        check_redundant_cdecays: bool = False,
+    ) -> None:
         """
         Parse the given .dec decay file(s) according to the default Lark parser
         and specified options.
@@ -342,6 +351,10 @@ class DecFileParser:
             which are specified via "CDecay <MOTHER>".
             Make sure you understand the consequences of ignoring
             charge conjugate decays - you won't have a complete picture otherwise!
+        check_redundant_cdecays: boolean, optional, default=False
+            If ``True``, emit a :class:`RedundantChargeConjugateDecayWarning`
+            when an explicit ``Decay`` block mirrors another ``Decay`` block up
+            to charge conjugation and could be replaced with ``CDecay``.
 
         Raises
         ------
@@ -450,6 +463,9 @@ class DecFileParser:
         # Once all decays are parsed and, if requested, all charge-conjugates are produced,
         # check for duplicates - should in a way be considered a bug in the .dec file!
         self._check_parsed_decays()
+
+        if check_redundant_cdecays:
+            self._check_redundant_charge_conjugate_decays()
 
     def _set_exception_source(self, exc: Exception) -> None:
         """Translate a combined-input location back to its originating file."""
@@ -894,6 +910,118 @@ class DecFileParser:
         """
         self._check_parsing()
         return get_charge_conjugate_decays(self._parsed_dec_file)
+
+    def list_redundant_charge_conjugate_decays(self) -> list[tuple[str, str]]:
+        """
+        Return pairs ``(source_mother, redundant_mother)`` of explicit ``Decay``
+        blocks that are identical up to charge conjugation, where
+        ``Decay <redundant_mother>`` could be replaced with
+        ``CDecay <redundant_mother>``.
+
+        Only pairs of non-empty explicit ``Decay`` blocks whose mothers are
+        reciprocal non-self-conjugate charge conjugates (either standard
+        particles or aliased pairs linked via ``ChargeConj``) and have no
+        ``CDecay`` statement are reported. Mode comparison uses resolved
+        ``ModelAlias`` and ``Define`` values, branching fractions, ``PHOTOS``
+        flags, decay models, and model parameters. Daughter order is ignored
+        for ``PHSP`` and preserved for all other decay models.
+        """
+        self._check_parsing()
+        assert self._parsed_dec_file is not None
+        assert self._parsed_decays is not None
+
+        explicit_mothers = {
+            get_decay_mother_name(tree) for tree in get_decays(self._parsed_dec_file)
+        }
+        explicit_trees: dict[str, Tree[Any]] = {}
+        for tree in self._parsed_decays:
+            mother = get_decay_mother_name(tree)
+            if mother in explicit_mothers and mother not in explicit_trees:
+                explicit_trees[mother] = tree
+
+        if len(explicit_trees) < 2:
+            return []
+
+        dict_cc_names = self.dict_charge_conjugates()
+        aliases = self.dict_aliases()
+        cdecay_mothers = set(self.list_charge_conjugate_decays())
+
+        def _is_self_conjugate(name: str) -> bool:
+            target = aliases.get(name, name)
+            try:
+                return bool(Particle.from_evtgen_name(target).is_self_conjugate)
+            except Exception:  # noqa: BLE001
+                return False
+
+        def _mode_signatures(
+            decay_tree: Tree[Any], *, conjugate: bool
+        ) -> Counter[tuple[float, tuple[str, ...], str, bool, tuple[Any, ...]]] | None:
+            sigs: Counter[tuple[float, tuple[str, ...], str, bool, tuple[Any, ...]]] = (
+                Counter()
+            )
+            for dm in decay_tree.find_data("decayline"):
+                bf = get_branching_fraction(dm)
+                fs = get_final_state_particle_names(dm)
+                if conjugate:
+                    cc_fs: list[str] = []
+                    for daughter in fs:
+                        cc_daughter = find_charge_conjugate_match(
+                            daughter, dict_cc_names
+                        )
+                        if cc_daughter.startswith("ChargeConj("):
+                            return None
+                        cc_fs.append(cc_daughter)
+                    fs = cc_fs
+                model = get_model_name(dm)
+                fs_key = tuple(sorted(fs)) if model == "PHSP" else tuple(fs)
+                has_photos = bool(list(dm.find_data("photos")))
+                raw_params = get_model_parameters(dm)
+                params = tuple(raw_params) if isinstance(raw_params, list) else ()
+                sigs[(bf, fs_key, model, has_photos, params)] += 1
+            return sigs
+
+        redundant_pairs: list[tuple[str, str]] = []
+        seen_pairs: set[frozenset[str]] = set()
+
+        for mother, tree in explicit_trees.items():
+            cc_mother = find_charge_conjugate_match(mother, dict_cc_names)
+            if (
+                cc_mother == mother
+                or cc_mother.startswith("ChargeConj(")
+                or cc_mother not in explicit_trees
+            ):
+                continue
+
+            pair = frozenset((mother, cc_mother))
+            if pair in seen_pairs:
+                continue
+            seen_pairs.add(pair)
+
+            if mother in cdecay_mothers or cc_mother in cdecay_mothers:
+                continue
+            if find_charge_conjugate_match(cc_mother, dict_cc_names) != mother:
+                continue
+            if _is_self_conjugate(mother) or _is_self_conjugate(cc_mother):
+                continue
+
+            source_modes = _mode_signatures(tree, conjugate=True)
+            if not source_modes:
+                continue
+            target_modes = _mode_signatures(explicit_trees[cc_mother], conjugate=False)
+            if source_modes == target_modes:
+                redundant_pairs.append((mother, cc_mother))
+
+        return redundant_pairs
+
+    def _check_redundant_charge_conjugate_decays(self) -> None:
+        """Warn when an explicit Decay block duplicates a charge-conjugate Decay block."""
+        for source, redundant in self.list_redundant_charge_conjugate_decays():
+            msg = (
+                f"Explicit 'Decay {redundant}' block is identical up to charge "
+                f"conjugation to 'Decay {source}'. "
+                f"Consider replacing it with 'CDecay {redundant}'."
+            )
+            warnings.warn(msg, RedundantChargeConjugateDecayWarning, stacklevel=2)
 
     def _find_parsed_decays(self) -> None:
         """

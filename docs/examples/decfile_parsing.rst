@@ -117,6 +117,9 @@ available diagnostics, which are the following:
    * - ``DLW006``
      - ``missing-copydecay-source``
      - A ``CopyDecay`` statement references a missing ``Decay`` source.
+   * - ``DLW007``
+     - ``redundant-charge-conjugate-decay``
+     - An explicit ``Decay`` block mirrors another ``Decay`` block up to charge conjugation and can be replaced with ``CDecay``.
    * - ``DLW010``
      - ``misconfigured-alias``
      - An `Alias` statement is misleading/misconfigured.

@@ -22,6 +22,7 @@ from decaylanguage.dec.dec import (
     MisconfiguredChargeConjWarning,
     MissingCDecaySourceWarning,
     MissingCopyDecaySourceWarning,
+    RedundantChargeConjugateDecayWarning,
     SelfChargeConjWarning,
     SelfConjugateCDecayWarning,
     UnknownDecayModelError,
@@ -60,6 +61,15 @@ DIR = Path(__file__).parent.resolve()
             ),
             "DLW006",
             "missing Decay source for CopyDecay: D0",
+        ),
+        (
+            RedundantChargeConjugateDecayWarning,
+            (
+                "Explicit 'Decay MyD_s-' block is identical up to charge conjugation "
+                "to 'Decay MyD_s+'. Consider replacing it with 'CDecay MyD_s-'."
+            ),
+            "DLW007",
+            "explicit Decay MyD_s- mirrors Decay MyD_s+; consider replacing with CDecay MyD_s-",
         ),
         (
             DecayAndCDecayWarning,
@@ -650,11 +660,67 @@ def test_main_rejects_unknown_ignore_code() -> None:
         main(["--ignore=NOPE", str(DIR / "../data/duplicate-decays.dec")])
 
 
+def test_validate_files_reports_redundant_charge_conjugate_decay(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "redundant-cc.dec"
+    path.write_text(
+        """Alias MyD_s+ D_s+
+Alias MyD_s- D_s-
+ChargeConj MyD_s+ MyD_s-
+
+Decay MyD_s+
+  1.000  K+ K- pi+  D_DALITZ;
+Enddecay
+
+Decay MyD_s-
+  1.000  K- K+ pi-  D_DALITZ;
+Enddecay
+
+End
+""",
+        encoding="utf_8",
+    )
+
+    diagnostics = validate_files([path])
+
+    assert [diagnostic.code for diagnostic in diagnostics] == ["DLW007"]
+    assert diagnostics[0].name == "redundant-charge-conjugate-decay"
+    assert diagnostics[0].message == (
+        "explicit Decay MyD_s- mirrors Decay MyD_s+; "
+        "consider replacing with CDecay MyD_s-"
+    )
+    assert main(["--color=never", str(path)]) == 1
+    assert main(["--color=never", "--ignore=DLW007", str(path)]) == 0
+
+
+def test_validate_files_allows_distinct_explicit_charge_conjugate_decay(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "cpv-cc.dec"
+    path.write_text(
+        """Decay D0
+  0.6 K- pi+ PHSP;
+  0.4 K+ pi- PHSP;
+Enddecay
+Decay anti-D0
+  0.5 K+ pi- PHSP;
+  0.5 K- pi+ PHSP;
+Enddecay
+End
+""",
+        encoding="utf_8",
+    )
+
+    assert validate_files([path]) == []
+
+
 def test_main_lists_diagnostics(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--list-diagnostics"]) == 0
 
     output = capsys.readouterr().out
     assert "DLP001 parse-error" in output
+    assert "DLW007 redundant-charge-conjugate-decay" in output
     assert "DLW999 parser-warning" in output
 
 

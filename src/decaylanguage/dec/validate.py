@@ -93,6 +93,11 @@ DLW006 = DiagnosticRule(
     "missing-copydecay-source",
     "A CopyDecay statement references a missing Decay source.",
 )
+DLW007 = DiagnosticRule(
+    "DLW007",
+    "redundant-charge-conjugate-decay",
+    "An explicit Decay block mirrors another Decay block up to charge conjugation and can be replaced with CDecay.",
+)
 DLW010 = DiagnosticRule(
     "DLW010",
     "misconfigured-alias",
@@ -122,6 +127,7 @@ DIAGNOSTIC_RULES = (
     DLW004,
     DLW005,
     DLW006,
+    DLW007,
     DLW010,
     DLW011,
     DLW012,
@@ -209,7 +215,7 @@ def _validate_file(
             warnings.simplefilter("always")
             parser = DecFileParser(path)
             parser.load_additional_decay_models(*additional_decay_models)
-            parser.parse()
+            parser.parse(check_redundant_cdecays=True)
     except Exception as exc:  # noqa: BLE001
         return [_diagnostic_from_exception(path, exc)]
 
@@ -372,6 +378,19 @@ def _compact_warning_message(rule: DiagnosticRule, message: str) -> str:
         particles = _search_message(message, r"not found: (?P<particles>.*?)\.")
         if particles is not None:
             return f"missing Decay source for CopyDecay: {particles}"
+    if rule is DLW007:
+        match = re.search(
+            r"Explicit 'Decay (?P<redundant>.*?)' block is identical up to charge "
+            r"conjugation to 'Decay (?P<source>.*?)'\.",
+            message,
+        )
+        if match is not None:
+            redundant = match.group("redundant")
+            source = match.group("source")
+            return (
+                f"explicit Decay {redundant} mirrors Decay {source}; "
+                f"consider replacing with CDecay {redundant}"
+            )
     if rule is DLW010:
         particles = _search_message(message, r"alias names: (?P<particles>.*?)\!")
         if particles is not None:

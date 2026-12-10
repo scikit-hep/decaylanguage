@@ -4,6 +4,7 @@
 
 * Decay-file parsing and validation:
   - Reject decay modes with a negative branching fraction as a parse error.
+  - Add post-parse validation (`DLW007` / `RedundantChargeConjugateDecayWarning` and `DecFileParser.list_redundant_charge_conjugate_decays()`) warning when an explicit `Decay` block mirrors another `Decay` block up to charge conjugation and can be replaced with `CDecay`.
 * Dependencies:
   - Require dependency on ``Particle`` >= 1.1.0
     to pick up the PDG ID scheme changes for tetraquarks and pentaquarks.
