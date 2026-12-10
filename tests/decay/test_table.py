@@ -31,13 +31,12 @@ def test_table_without_models():
         show_model_params=False,
     )
 
-    assert list(table.columns) == ["Decay", "Effective BF"]
-    assert list(table["Decay"]) == [
-        "D*+ -> D0 pi+",
-        "D*+ -> D+ pi0",
-        "D*+ -> D+ gamma",
+    assert repr(table).splitlines() == [
+        "             Decay  Effective BF",
+        "0    D*+ -> D0 pi+         0.677",
+        "1    D*+ -> D+ pi0         0.307",
+        "2  D*+ -> D+ gamma         0.016",
     ]
-    assert list(table["Effective BF"]) == [0.677, 0.307, 0.016]
 
 
 def test_table_with_models_and_model_params():
@@ -45,9 +44,12 @@ def test_table_with_models_and_model_params():
         _dst_chain("D*+", stable_particles=["D+", "D0", "pi0"])
     )
 
-    assert list(table.columns) == ["Decay", "Effective BF", "Model", "Model params"]
-    assert list(table["Model"]) == ["VSS", "VSS", "VSP_PWAVE"]
-    assert list(table["Model params"]) == ["", "", ""]
+    assert repr(table).splitlines() == [
+        "             Decay  Effective BF      Model Model params",
+        "0    D*+ -> D0 pi+         0.677        VSS             ",
+        "1    D*+ -> D+ pi0         0.307        VSS             ",
+        "2  D*+ -> D+ gamma         0.016  VSP_PWAVE             ",
+    ]
 
 
 def test_table_without_models_but_with_model_params():
@@ -56,8 +58,12 @@ def test_table_without_models_but_with_model_params():
         show_models=False,
     )
 
-    assert list(table.columns) == ["Decay", "Effective BF", "Model params"]
-    assert list(table["Model params"]) == ["", "", ""]
+    assert repr(table).splitlines() == [
+        "             Decay  Effective BF Model params",
+        "0    D*+ -> D0 pi+         0.677             ",
+        "1    D*+ -> D+ pi0         0.307             ",
+        "2  D*+ -> D+ gamma         0.016             ",
+    ]
 
 
 def test_table_full_dst_chain_cross_product():
@@ -127,8 +133,10 @@ def test_table_accepts_decay_chain_object():
 
     table = decay_chain_to_dataframe(dc, show_models=False, show_model_params=False)
 
-    assert list(table["Decay"]) == ["D*+ -> D0 pi+"]
-    assert list(table["Effective BF"]) == [0.677]
+    assert repr(table).splitlines() == [
+        "           Decay  Effective BF",
+        "0  D*+ -> D0 pi+         0.677",
+    ]
 
 
 def test_decay_chain_to_dataframe_method():
@@ -139,22 +147,30 @@ def test_decay_chain_to_dataframe_method():
 
     table = dc.to_dataframe(show_models=False, show_model_params=False)
 
-    assert list(table.columns) == ["Decay", "Effective BF"]
-    assert list(table["Decay"]) == ["D*+ -> D0 pi+"]
+    assert repr(table).splitlines() == [
+        "           Decay  Effective BF",
+        "0  D*+ -> D0 pi+         0.677",
+    ]
 
 
 def test_table_empty_modes_gives_empty_table_with_columns():
     table = decay_chain_to_dataframe(_dst_chain("D*+", minimum_effective_bf=0.8))
 
-    assert list(table.columns) == ["Decay", "Effective BF", "Model", "Model params"]
-    assert len(table) == 0
+    assert repr(table).splitlines() == [
+        "Empty DataFrame",
+        "Columns: [Decay, Effective BF, Model, Model params]",
+        "Index: []",
+    ]
 
 
 def test_table_empty_chain_gives_empty_table_with_columns():
     table = decay_chain_to_dataframe({})
 
-    assert list(table.columns) == ["Decay", "Effective BF", "Model", "Model params"]
-    assert len(table) == 0
+    assert repr(table).splitlines() == [
+        "Empty DataFrame",
+        "Columns: [Decay, Effective BF, Model, Model params]",
+        "Index: []",
+    ]
 
 
 def test_table_without_pandas(monkeypatch: pytest.MonkeyPatch):
