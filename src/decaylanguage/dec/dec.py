@@ -174,11 +174,18 @@ class SelfChargeConjWarning(DecFileWarning):
 
 
 class _BundledDecFileTree(Tree[Token]):  # type: ignore[misc]  # lark is untyped (Any)
-    """Mark a file root whose tree layout is guaranteed by the bundled grammar."""
+    """Marker subclass for a root ``Tree`` parsed with the bundled ``decfile.lark`` grammar.
+
+    In the bundled grammar, top-level statements (``?line``) are inlined as direct
+    children of ``start``, ``decayline`` nodes sit directly under ``decay``, and
+    ``model`` nodes sit directly under ``decayline``. Tagging the root lets helpers
+    inspect ``.children`` directly instead of recursively traversing large decay files.
+    """
 
 
 @cache
 def _bundled_decfile_grammar() -> str:
+    """Return the cached text of the bundled ``decfile.lark`` grammar."""
     return data.basepath.joinpath("decfile.lark").read_text(encoding="utf-8")
 
 
@@ -408,8 +415,10 @@ class DecFileParser:
             self._set_exception_source(exc)
             raise
 
-        # Only the bundled grammar without extra Lark options guarantees the
-        # layout used by the direct scans below. Mark just the root, not each node.
+        # Tag the root tree when using the unmodified bundled grammar and default
+        # Lark options. Because its `?line` rule is inlined and `decay` / `decayline`
+        # children sit at fixed depths, downstream helpers can inspect `.children`
+        # directly instead of recursively walking every subtree.
         if not extraopts and grammar == _bundled_decfile_grammar():
             parsed_file = _BundledDecFileTree(
                 parsed_file.data, parsed_file.children, parsed_file.meta
@@ -419,10 +428,11 @@ class DecFileParser:
         # At last, find all particle decays defined in the .dec decay file ...
         self._find_parsed_decays()
         assert self._parsed_decays is not None
-        # Replace model aliases with the actual models and model parameters.
-        # DecayModelAliasReplacement deep-copies each subtree at replacement
-        # time, so the in-place mutations later done by
-        # DecayModelParamValueReplacement do not leak across decay trees.
+        # Resolve model aliases and replace them only in decay trees that actually
+        # reference an alias (with custom grammars, every tree is transformed).
+        # DecayModelAliasReplacement deep-copies each substituted subtree so later
+        # in-place parameter mutations in DecayModelParamValueReplacement do not
+        # leak across decay trees.
         try:
             dict_model_aliases = self._resolve_model_aliases()
             needs_replacement = self._check_unresolved_models(set(dict_model_aliases))
@@ -528,10 +538,15 @@ class DecFileParser:
         return resolved
 
     def _check_unresolved_models(self, model_aliases: set[str]) -> set[int]:
-        """Avoid treating a parameter or daughter as an unknown model name.
+        """Validate unresolved model references and identify decay trees needing alias expansion.
 
-        Return the IDs of trees to transform. With the bundled grammar, skip
-        trees without aliases; for custom layouts, transform every tree.
+        Each decay line's model is checked so that a missing or unregistered model
+        name is not silently mistaken for a daughter particle or parameter.
+
+        Returns the object IDs (``id(tree)``) of decay trees that contain at least
+        one model-alias reference and therefore need ``DecayModelAliasReplacement``.
+        For custom grammars whose tree structure may differ from the bundled
+        grammar, every decay tree ID is returned so none are skipped.
         """
         assert self._parsed_decays is not None
         assert self._parsed_dec_file is not None
@@ -548,6 +563,8 @@ class DecFileParser:
 
         trees_needing_alias_replacement: set[int] = set()
         for decay in self._parsed_decays:
+            # With custom grammars, always mark the tree for alias replacement
+            # since wrapper rules may nest `decayline` or `model` nodes deeper.
             needs_replacement = not direct
             for line in _matching_trees(decay, "decayline", direct=direct):
                 model = next(_matching_trees(line, "model", direct=direct))
@@ -1995,6 +2012,11 @@ def get_model_parameters(decay_mode: Tree) -> str | list[str | Any]:
 
 
 def _matching_trees(tree: Tree, rule: str, *, direct: bool) -> Iterator[Tree]:
+    """Yield child subtrees matching ``rule``, using a shallow scan when ``direct`` is true.
+
+    When ``direct`` is true, only immediate children of ``tree`` are checked,
+    avoiding a full recursive traversal via ``tree.find_data(rule)``.
+    """
     if not direct:
         yield from tree.find_data(rule)
         return
@@ -2006,7 +2028,13 @@ def _matching_trees(tree: Tree, rule: str, *, direct: bool) -> Iterator[Tree]:
 
 
 def _top_level_trees(parsed_file: Tree, rule: str) -> Iterator[Tree]:
-    """Find statements without walking every decay when the file layout is known."""
+    """Yield top-level statement subtrees matching ``rule``.
+
+    When ``parsed_file`` comes from the bundled grammar (marked as
+    ``_BundledDecFileTree``), statements are direct children of the root, so
+    we can iterate over them directly without walking into every decay block.
+    Otherwise, falls back to a full ``find_data`` search.
+    """
     return _matching_trees(
         parsed_file, rule, direct=isinstance(parsed_file, _BundledDecFileTree)
     )
