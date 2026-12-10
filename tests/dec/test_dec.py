@@ -33,6 +33,7 @@ from decaylanguage.dec.dec import (
     MissingCDecaySourceWarning,
     MissingCopyDecaySourceWarning,
     ParticlePropertyError,
+    RedundantChargeConjugateDecayWarning,
     SelfChargeConjWarning,
     SelfConjugateCDecayWarning,
     UnknownDecayModelError,
@@ -2016,3 +2017,210 @@ def test_align_items_complex_wrong_align_mode() -> None:
 
     with pytest.raises(ValueError, match="Unknown align mode"):
         _ = DecFileParser._align_items(to_align, align_mode="nonexistent")
+
+
+def test_list_redundant_charge_conjugate_decays_requires_parse() -> None:
+    p = DecFileParser.from_string("End\n")
+    with pytest.raises(DecFileNotParsed):
+        p.list_redundant_charge_conjugate_decays()
+
+
+def test_redundant_charge_conjugate_decay_aliased() -> None:
+    s = """
+Alias MyD_s+ D_s+
+Alias MyD_s- D_s-
+ChargeConj MyD_s+ MyD_s-
+
+Decay MyD_s+
+  1.000  K+ K- pi+  D_DALITZ;
+Enddecay
+
+Decay MyD_s-
+  1.000  K- K+ pi-  D_DALITZ;
+Enddecay
+
+End
+"""
+    p = DecFileParser.from_string(s)
+    p.parse()
+    assert p.list_redundant_charge_conjugate_decays() == [("MyD_s+", "MyD_s-")]
+
+    p_warn = DecFileParser.from_string(s)
+    with pytest.warns(
+        RedundantChargeConjugateDecayWarning,
+        match=r"Explicit 'Decay MyD_s-' block is identical up to charge conjugation to 'Decay MyD_s\+'.*CDecay MyD_s-",
+    ) as caught:
+        p_warn.parse(check_redundant_cdecays=True)
+    assert len(caught) == 1
+
+
+def test_redundant_charge_conjugate_decay_standard_and_reordered() -> None:
+    s = """
+Define amp 0.5
+ModelAlias MyHelamp SVV_HELAMP amp 0.0 1.0 0.0 amp 0.0;
+
+Decay D*+
+  0.677  D0 pi+     PHSP;
+  0.323  D+ pi0     MyHelamp;
+Enddecay
+
+Decay D*-
+  0.3230 D- pi0     SVV_HELAMP 0.5 0.0 1.0 0.0 0.5 0.0;
+  0.6770 pi- anti-D0 PHSP;
+Enddecay
+
+End
+"""
+    p = DecFileParser.from_string(s)
+    with pytest.warns(RedundantChargeConjugateDecayWarning, match="CDecay D\\*-"):
+        p.parse(check_redundant_cdecays=True)
+    assert p.list_redundant_charge_conjugate_decays() == [("D*+", "D*-")]
+
+
+def test_redundant_charge_conjugate_decay_on_example_dst() -> None:
+    p = DecFileParser(DIR / "../data/test_example_Dst.dec")
+    with pytest.warns(RedundantChargeConjugateDecayWarning, match="CDecay D\\*-"):
+        p.parse(check_redundant_cdecays=True)
+    assert p.list_redundant_charge_conjugate_decays() == [("D*+", "D*-")]
+
+
+@pytest.mark.parametrize(
+    "dec_content",
+    [
+        # Proper CDecay usage
+        """
+Decay D0
+  1.0 K- pi+ PHSP;
+Enddecay
+CDecay anti-D0
+End
+""",
+        # Different branching fractions (CPV)
+        """
+Decay D0
+  0.6 K- pi+ PHSP;
+  0.4 K+ pi- PHSP;
+Enddecay
+Decay anti-D0
+  0.5 K+ pi- PHSP;
+  0.5 K- pi+ PHSP;
+Enddecay
+End
+""",
+        # Different number of modes
+        """
+Decay D0
+  0.5 K- pi+ PHSP;
+  0.5 pi+ pi- PHSP;
+Enddecay
+Decay anti-D0
+  0.5 K+ pi- PHSP;
+Enddecay
+End
+""",
+        # Different decay model
+        """
+Decay D0
+  1.0 K- pi+ PHSP;
+Enddecay
+Decay anti-D0
+  1.0 K+ pi- SVS;
+Enddecay
+End
+""",
+        # Different PHOTOS flag
+        """
+Decay D0
+  1.0 K- pi+ PHOTOS PHSP;
+Enddecay
+Decay anti-D0
+  1.0 K+ pi- PHSP;
+Enddecay
+End
+""",
+        # Different model parameters
+        """
+Decay B0
+  1.0 D*- rho+ SVV_HELAMP 0.5 0.0 1.0 0.0 0.5 0.0;
+Enddecay
+Decay anti-B0
+  1.0 D*+ rho- SVV_HELAMP 0.5 0.1 1.0 0.0 0.5 0.0;
+Enddecay
+End
+""",
+        # Different daughter order in a non-PHSP model (Dalitz order matters)
+        """
+Alias MyD_s+ D_s+
+Alias MyD_s- D_s-
+ChargeConj MyD_s+ MyD_s-
+Decay MyD_s+
+  1.0 K+ K- pi+ D_DALITZ;
+Enddecay
+Decay MyD_s-
+  1.0 K+ K- pi- D_DALITZ;
+Enddecay
+End
+""",
+        # Aliases without ChargeConj cannot be replaced by CDecay
+        """
+Alias MyD_s+ D_s+
+Alias MyD_s- D_s-
+Decay MyD_s+
+  1.0 K+ K- pi+ D_DALITZ;
+Enddecay
+Decay MyD_s-
+  1.0 K- K+ pi- D_DALITZ;
+Enddecay
+End
+""",
+        # Unconjugated aliased daughter cannot be conjugated by CDecay
+        """
+Alias MyD+ D+
+Alias MyD- D-
+ChargeConj MyD+ MyD-
+Alias MyPi0 pi0
+Decay MyD+
+  1.0 K- pi+ MyPi0 PHSP;
+Enddecay
+Decay MyD-
+  1.0 K+ pi- MyPi0 PHSP;
+Enddecay
+End
+""",
+        # Self-conjugate aliased pair must not suggest CDecay
+        """
+Alias MyPi0 pi0
+Alias MyAntiPi0 pi0
+ChargeConj MyPi0 MyAntiPi0
+Decay MyPi0
+  1.0 gamma gamma PHSP;
+Enddecay
+Decay MyAntiPi0
+  1.0 gamma gamma PHSP;
+Enddecay
+End
+""",
+        # Empty decay blocks (stable particles)
+        """
+Decay B+
+Enddecay
+Decay B-
+Enddecay
+End
+""",
+        # CopyDecay is not an explicit redundant Decay pair
+        """
+Alias MyD+ D+
+Alias MyD2+ D+
+Decay MyD+
+  1.0 K- pi+ pi+ PHSP;
+Enddecay
+CopyDecay MyD2+ MyD+
+End
+""",
+    ],
+)
+def test_non_redundant_charge_conjugate_decays_do_not_warn(dec_content: str) -> None:
+    p = DecFileParser.from_string(dec_content)
+    p.parse(check_redundant_cdecays=True)
+    assert p.list_redundant_charge_conjugate_decays() == []
