@@ -1251,18 +1251,74 @@ class DecayChain:
         """
         Return the decay chain as a ``pandas.DataFrame`` table.
 
-        See :func:`decaylanguage.decay_chain_to_dataframe` for details.
+        Each row corresponds to one fully expanded decay chain, i.e. one
+        combination of decay modes obtained by choosing one mode for the
+        mother particle and, recursively, one mode for every decaying
+        daughter. The ``Effective BF`` column is the effective branching
+        fraction: the product of the branching fractions of all modes
+        along the chain. An empty decay chain gives an empty table with
+        the requested columns.
+
+        Decay models and their parameters can be added as extra columns with
+        ``show_models=True`` and ``show_model_params=True`` (the defaults).
+
+        Note
+        ----
+        The `tabulate` package is suggested as a means to print out
+        the contents of the table as a nicely formatted table.
+
+        Parameters
+        ----------
+        show_models: bool, optional, default=True
+            If True, add a ``Model`` column with the decay model(s) used along
+            each decay chain.
+        show_model_params: bool, optional, default=True
+            If True, add a ``Model params`` column with the parameters of the
+            decay model(s) used along each decay chain.
+
+        Returns
+        -------
+        pandas.DataFrame
+            A table with columns ``Decay`` and ``Effective BF``, plus optionally
+            ``Model`` and ``Model params``.
+
+        Raises
+        ------
+        ModuleNotFoundError
+            If ``pandas`` is not installed; install it with
+            ``pip install decaylanguage[modeling]``.
+
+        Notes
+        -----
+        Reading the ``Model`` and ``Model params`` columns: split each on
+        ``" ; "`` and the entries line up one-to-one with the decays in
+        ``Decay`` (same order: mother first, then sub-decays), with the
+        ``Model params`` entry giving the parameters of the ``Model``
+        entry at the same position. An empty entry means that decay has
+        no model (``Model``) or no parameters (``Model params``) — e.g.
+        ``"PHSP ; "`` is a ``PHSP`` decay followed by a sub-decay with
+        no model.
+
+        See also
+        --------
+        ``decaylanguage.DecFileParser.build_decay_chains`` for creating a decay
+        chain dict from parsing a .dec file.
+        ``decaylanguage.DecayChainViewer``: class for visualizing decay chains.
 
         Examples
         --------
         >>> dm1 = DecayMode(0.028, 'K_S0 pi+ pi-', model='PHSP')
-        >>> dm2 = DecayMode(0.692, 'pi+ pi-')
+        >>> dm2 = DecayMode(0.692, 'pi+ pi-', model='TAUHADNU',
+        ...                 model_params=[-0.108, 0.775])
         >>> dc = DecayChain('D0', {'D0': dm1, 'K_S0': dm2})
-        >>> df = dc.to_dataframe(show_models=False, show_model_params=False)
-        >>> df["Decay"].tolist()
-        ['D0 -> K_S0 pi+ pi- ; K_S0 -> pi+ pi-']
-        >>> df["Effective BF"].round(6).tolist()
-        [0.019376]
+        >>> df = dc.to_dataframe()
+        >>> from tabulate import tabulate
+        >>> print(tabulate(df.to_dict(orient="records"), headers="keys", tablefmt="rst", floatfmt=".6g"))
+        ====================================  ==============  ===============  ==============
+        Decay                                   Effective BF  Model            Model params
+        ====================================  ==============  ===============  ==============
+        D0 -> K_S0 pi+ pi- ; K_S0 -> pi+ pi-        0.019376  PHSP ; TAUHADNU  ; -0.108 0.775
+        ====================================  ==============  ===============  ==============
         """
         return decay_chain_to_dataframe(
             self, show_models=show_models, show_model_params=show_model_params
