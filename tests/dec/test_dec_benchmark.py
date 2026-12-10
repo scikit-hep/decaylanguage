@@ -66,3 +66,20 @@ def test_build_decay_chains_min_bf_benchmark(belle2_dec_file, benchmark):
         rounds=3,
     )
     assert result
+
+
+def _fresh_parsed_belle2_parser(path: Path):
+    p = DecFileParser(path)
+    p.parse()
+    return ((p,), {})
+
+
+@pytest.mark.benchmark
+def test_build_decay_chains_min_bf_cold_benchmark(belle2_dec_file_path, benchmark):
+    # Fresh parser per round (untimed setup), so each timed call is a cold first call.
+    result = benchmark.pedantic(
+        build_decay_chains_minimum_effective_bf_benchmark,
+        setup=lambda: _fresh_parsed_belle2_parser(belle2_dec_file_path),
+        rounds=3,
+    )
+    assert result
