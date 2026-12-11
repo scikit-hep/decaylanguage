@@ -71,12 +71,14 @@ docs = [
     "pydata-sphinx-theme>=0.16",
     "sphinx>=7",
     "sphinx-copybutton>=0.5",
+    "tabulate",
 ]
 test = [
     "decaylanguage[modeling]",
     "pytest-benchmark>=5.2.0",
     "pytest-cov",
     "pytest>=7",
+    "tabulate",
 ]
 
 [project.urls]
