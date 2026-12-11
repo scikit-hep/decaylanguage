@@ -52,7 +52,7 @@ def test_build_decay_chains_benchmark(belle2_dec_file, benchmark):
 
 
 def build_decay_chains_minimum_effective_bf_benchmark(p):
-    return p.build_decay_chains("D_s*+", minimum_effective_bf=0.1)
+    return p.build_decay_chains("B0", minimum_effective_bf=0.001)
 
 
 @pytest.mark.benchmark
