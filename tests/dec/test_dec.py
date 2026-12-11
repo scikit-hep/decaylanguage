@@ -1625,7 +1625,7 @@ def test_build_decay_chains_minimum_effective_bf_first_daughter_filtered() -> No
     )
 
 
-def test_expand_decay_chains() -> None:
+def test_expand_decay_modes() -> None:
     p = DecFileParser(DIR / "../data/test_example_Dst.dec")
     p.parse()
 
@@ -1665,6 +1665,90 @@ def test_expand_decay_chains() -> None:
     for particle, descriptors in output.items():
         all_decays = p.expand_decay_modes(particle)
         assert set(all_decays) == set(descriptors)
+
+
+def test_expand_decay_modes_sym() -> None:
+    s = """
+ChargeConj X+ X-
+Decay B0
+0.5   X0   Y0   PHSP;
+0.5   X+   X-  PHSP;
+Enddecay
+
+Decay X0
+0.3 pi+   pi-   PHSP;
+0.2 pi0   pi0   PHSP;
+0.3 K+    K-    PHSP;
+0.2 phi   phi   PHSP;
+Enddecay
+
+Decay Y0
+1.0   C   D   PHSP;
+Enddecay
+
+Decay X+
+1.0   pi+   pi0   PHSP;
+Enddecay
+CDecay X-
+
+Decay pi0
+0.5   gamma   gamma   PHSP;
+0.5   e+      e-      PHSP;
+Enddecay
+"""
+
+    dfp = DecFileParser.from_string(s)
+    dfp.parse()
+
+    assert dfp.expand_decay_modes("B0") == [
+        "B0 -> (X0 -> pi+ pi-) (Y0 -> C D)",
+        "B0 -> (X0 -> (pi0 -> gamma gamma) (pi0 -> gamma gamma)) (Y0 -> C D)",
+        "B0 -> (X0 -> (pi0 -> e+ e-) (pi0 -> gamma gamma)) (Y0 -> C D)",
+        "B0 -> (X0 -> (pi0 -> e+ e-) (pi0 -> e+ e-)) (Y0 -> C D)",
+        "B0 -> (X0 -> K+ K-) (Y0 -> C D)",
+        "B0 -> (X0 -> phi phi) (Y0 -> C D)",
+        "B0 -> (X+ -> (pi0 -> gamma gamma) pi+) (X- -> (pi0 -> gamma gamma) pi-)",
+        # Correct to have these 2 paths that give in the end the same final state.
+        # For a symmetric chain such as B0 -> pi0 pi0 there would only be one indistinguishable
+        # B0 -> (pi0 -> gamma gamma) (pi0 -> e+ e-).
+        # A fully symmetric decay is somewhat different, see the test below,
+        # since B0 -> (pi0 -> e+ e-) (pi0 -> gamma gamma) is effectively the same decay mode as
+        # B0 -> (pi0 -> gamma gamma) (pi0 -> e+ e-).
+        "B0 -> (X+ -> (pi0 -> gamma gamma) pi+) (X- -> (pi0 -> e+ e-) pi-)",
+        "B0 -> (X+ -> (pi0 -> e+ e-) pi+) (X- -> (pi0 -> gamma gamma) pi-)",
+        "B0 -> (X+ -> (pi0 -> e+ e-) pi+) (X- -> (pi0 -> e+ e-) pi-)",
+    ]
+
+
+def test_expand_decay_modes_fully_sym() -> None:
+    s = """
+Decay B0
+1.0   pi0   pi0   PHSP;
+Enddecay
+
+Decay pi0
+0.988228297   gamma   gamma                   PHSP;
+0.011738247   e+      e-      gamma           PI0_DALITZ;
+0.000033392   e+      e+      e-      e-      PHSP;
+0.000000065   e+      e-                      PHSP;
+Enddecay
+"""
+
+    dfp = DecFileParser.from_string(s)
+    dfp.parse()
+
+    assert dfp.expand_decay_modes("B0") == [
+        "B0 -> (pi0 -> gamma gamma) (pi0 -> gamma gamma)",
+        "B0 -> (pi0 -> e+ e- gamma) (pi0 -> gamma gamma)",
+        "B0 -> (pi0 -> e+ e+ e- e-) (pi0 -> gamma gamma)",
+        "B0 -> (pi0 -> e+ e-) (pi0 -> gamma gamma)",
+        "B0 -> (pi0 -> e+ e- gamma) (pi0 -> e+ e- gamma)",
+        "B0 -> (pi0 -> e+ e+ e- e-) (pi0 -> e+ e- gamma)",
+        "B0 -> (pi0 -> e+ e- gamma) (pi0 -> e+ e-)",
+        "B0 -> (pi0 -> e+ e+ e- e-) (pi0 -> e+ e+ e- e-)",
+        "B0 -> (pi0 -> e+ e+ e- e-) (pi0 -> e+ e-)",
+        "B0 -> (pi0 -> e+ e-) (pi0 -> e+ e-)",
+    ]
 
 
 def test_Lark_DecayModelAliasReplacement_Transformer() -> None:
