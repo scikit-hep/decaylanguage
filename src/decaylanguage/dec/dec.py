@@ -874,9 +874,27 @@ class DecFileParser:
 
         Note
         ----
-        This implicitly reverts aliases to the original (EvtGen) names
-        according to the 'Alias' statements provided.
-        (alias names with unmatched 'Alias' statements will be unaffected.)
+        1) Care is taken with "symmetric" decay modes, which are indistinguishable,
+        such as
+            Decay B0
+            1.0   pi0   pi0   PHSP;
+            Enddecay
+
+            Decay pi0
+            0.99   gamma   gamma                   PHSP;
+            0.01   e+      e-      gamma           PI0_DALITZ;
+            Enddecay
+        In this particular case the following list is returned:
+            ['B0 -> (pi0 -> gamma gamma) (pi0 -> gamma gamma)',
+            'B0 -> (pi0 -> e+ e- gamma) (pi0 -> gamma gamma)',
+            'B0 -> (pi0 -> e+ e- gamma) (pi0 -> e+ e- gamma)']
+        since 'B0 -> (pi0 -> gamma gamma) (pi0 -> e+ e- gamma)'
+        is effectively the same as the second decay mode above.
+        Calculating effective branching fractions would need to count this mode double, though!
+
+        2) This implicitly reverts aliases to the original (EvtGen) names
+           according to the 'Alias' statements provided.
+           (alias names with unmatched 'Alias' statements will be unaffected.)
         """
         self._check_parsing()
         decay_chains = self.build_decay_chains(particle)

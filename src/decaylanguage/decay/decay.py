@@ -959,7 +959,8 @@ def _expand_decay_modes(
             #       allow for different conventions?
             final_state = DaughtersDict(expanded_mode).to_string()
             descriptor = DescriptorFormat.format_descriptor(mother, final_state, top)
-            expanded_modes += [descriptor]
+            if descriptor not in expanded_modes:
+                expanded_modes += [descriptor]
 
     decay_chain[orig_mother] = expanded_modes  # type: ignore[assignment]
 

@@ -16,6 +16,7 @@ from decaylanguage.decay.decay import (
     DecayMode,
     _build_decay_modes,
     _expand_decay_modes,
+    _get_modes,
 )
 
 
@@ -496,6 +497,105 @@ def test_build_decay_modes_RuntimeError(dc2):
         _ = _build_decay_modes(decay_modes, bad_dc_of_mother_as_dict)
 
 
+def test_get_modes_simple() -> None:
+    dcd = {
+        "anti-D0": [
+            {"bf": 1.0, "fs": ["K+", "pi-"], "model": "PHSP", "model_params": ""}
+        ]
+    }
+    assert _get_modes(dcd) == [
+        {"bf": 1.0, "fs": ["K+", "pi-"], "model": "PHSP", "model_params": ""}
+    ]
+
+
+def test_get_modes_symmetric_fs() -> None:
+    dcd = {
+        "B0": [
+            {
+                "bf": 1.0,
+                "fs": [
+                    {
+                        "pi0": [
+                            {
+                                "bf": 0.5,
+                                "fs": ["gamma", "gamma"],
+                                "model": "PHSP",
+                                "model_params": "",
+                            },
+                            {
+                                "bf": 0.5,
+                                "fs": ["e+", "e-"],
+                                "model": "PHSP",
+                                "model_params": "",
+                            },
+                        ]
+                    },
+                    {
+                        "pi0": [
+                            {
+                                "bf": 0.5,
+                                "fs": ["gamma", "gamma"],
+                                "model": "PHSP",
+                                "model_params": "",
+                            },
+                            {
+                                "bf": 0.5,
+                                "fs": ["e+", "e-"],
+                                "model": "PHSP",
+                                "model_params": "",
+                            },
+                        ]
+                    },
+                ],
+                "model": "PHSP",
+                "model_params": "",
+            }
+        ]
+    }
+
+    assert _get_modes(dcd) == [
+        {
+            "bf": 1.0,
+            "fs": [
+                {
+                    "pi0": [
+                        {
+                            "bf": 0.5,
+                            "fs": ["gamma", "gamma"],
+                            "model": "PHSP",
+                            "model_params": "",
+                        },
+                        {
+                            "bf": 0.5,
+                            "fs": ["e+", "e-"],
+                            "model": "PHSP",
+                            "model_params": "",
+                        },
+                    ]
+                },
+                {
+                    "pi0": [
+                        {
+                            "bf": 0.5,
+                            "fs": ["gamma", "gamma"],
+                            "model": "PHSP",
+                            "model_params": "",
+                        },
+                        {
+                            "bf": 0.5,
+                            "fs": ["e+", "e-"],
+                            "model": "PHSP",
+                            "model_params": "",
+                        },
+                    ]
+                },
+            ],
+            "model": "PHSP",
+            "model_params": "",
+        }
+    ]
+
+
 def test_expand_decay_modes_simple() -> None:
     dcd = {
         "anti-D0": [
@@ -708,4 +808,56 @@ def test_expand_decay_modes_complex_missing_aliases() -> None:
         "psi(3770) -> (chi_c1 -> (MyJpsi -> mu+ mu-) gamma) gamma",
         "psi(3770) -> (MyJpsi -> mu+ mu-) Myeta",
         "psi(3770) -> mu+ mu-",
+    ]
+
+
+def test_expand_decay_modes_symmetric_fs() -> None:
+    dcd = {
+        "B0": [
+            {
+                "bf": 1.0,
+                "fs": [
+                    {
+                        "pi0": [
+                            {
+                                "bf": 0.5,
+                                "fs": ["gamma", "gamma"],
+                                "model": "PHSP",
+                                "model_params": "",
+                            },
+                            {
+                                "bf": 0.5,
+                                "fs": ["e+", "e-"],
+                                "model": "PHSP",
+                                "model_params": "",
+                            },
+                        ]
+                    },
+                    {
+                        "pi0": [
+                            {
+                                "bf": 0.5,
+                                "fs": ["gamma", "gamma"],
+                                "model": "PHSP",
+                                "model_params": "",
+                            },
+                            {
+                                "bf": 0.5,
+                                "fs": ["e+", "e-"],
+                                "model": "PHSP",
+                                "model_params": "",
+                            },
+                        ]
+                    },
+                ],
+                "model": "PHSP",
+                "model_params": "",
+            }
+        ]
+    }
+
+    assert _expand_decay_modes(dcd) == [
+        "B0 -> (pi0 -> gamma gamma) (pi0 -> gamma gamma)",
+        "B0 -> (pi0 -> e+ e-) (pi0 -> gamma gamma)",
+        "B0 -> (pi0 -> e+ e-) (pi0 -> e+ e-)",
     ]
