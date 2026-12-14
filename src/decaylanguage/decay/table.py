@@ -138,7 +138,6 @@ def decay_chain_to_dataframe(
     decaychain: dict[str, list[DecayModeDict]] | DecayChain,
     *,
     show_models: bool = True,
-    show_model_params: bool = True,
 ) -> pd.DataFrame:
     """
     Tabulate a decay chain as a ``pandas.DataFrame``.
@@ -151,7 +150,7 @@ def decay_chain_to_dataframe(
     An empty decay chain gives an empty table with the requested columns.
 
     Decay models and their parameters can be added as extra columns with
-    ``show_models=True`` and ``show_model_params=True`` (the defaults).
+    ``show_models=True`` (the default).
 
     Note
     ----
@@ -165,11 +164,8 @@ def decay_chain_to_dataframe(
         ``decaylanguage.DecFileParser.build_decay_chains`` after parsing
         a .dec decay file, or a ``decaylanguage.DecayChain`` instance.
     show_models: bool, optional, default=True
-        If True, add a ``Model`` column with the decay model(s) used along
-        each decay chain.
-    show_model_params: bool, optional, default=True
-        If True, add a ``Model params`` column with the parameters of the
-        decay model(s) used along each decay chain.
+        If True, add ``Model`` and ``Model params`` columns with the decay
+        model(s) and their parameters used along each decay chain.
 
     Returns
     -------
@@ -237,7 +233,8 @@ def decay_chain_to_dataframe(
                 (" ; ".join(decays), bf, " ; ".join(models), " ; ".join(params))
             )
     columns = ["Decay", "Effective BF"]
-    columns += ["Model"] * show_models + ["Model params"] * show_model_params
+    columns += ["Model", "Model params"] * show_models
+    # "Model", "Model params" columns will be discarded if not set to be shown
     return pd.DataFrame(
         rows, columns=["Decay", "Effective BF", "Model", "Model params"]
     )[columns]

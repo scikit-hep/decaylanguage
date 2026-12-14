@@ -1246,9 +1246,7 @@ class DecayChain:
 
         return recursively_replace(self.mother)
 
-    def to_dataframe(
-        self, *, show_models: bool = True, show_model_params: bool = True
-    ) -> pd.DataFrame:
+    def to_dataframe(self, *, show_models: bool = True) -> pd.DataFrame:
         """
         Return the decay chain as a ``pandas.DataFrame`` table.
 
@@ -1261,7 +1259,7 @@ class DecayChain:
         the requested columns.
 
         Decay models and their parameters can be added as extra columns with
-        ``show_models=True`` and ``show_model_params=True`` (the defaults).
+        ``show_models=True`` (the default).
 
         Note
         ----
@@ -1271,11 +1269,8 @@ class DecayChain:
         Parameters
         ----------
         show_models: bool, optional, default=True
-            If True, add a ``Model`` column with the decay model(s) used along
-            each decay chain.
-        show_model_params: bool, optional, default=True
-            If True, add a ``Model params`` column with the parameters of the
-            decay model(s) used along each decay chain.
+            If True, add ``Model`` and ``Model params`` columns with the decay
+            model(s) and their parameters used along each decay chain.
 
         Returns
         -------
@@ -1321,9 +1316,7 @@ class DecayChain:
         D0 -> K_S0 pi+ pi- ; K_S0 -> pi+ pi-        0.019376  PHSP ; TAUHADNU  ; -0.108 0.775
         ====================================  ==============  ===============  ==============
         """
-        return decay_chain_to_dataframe(
-            self, show_models=show_models, show_model_params=show_model_params
-        )
+        return decay_chain_to_dataframe(self, show_models=show_models)
 
     def flatten(
         self,

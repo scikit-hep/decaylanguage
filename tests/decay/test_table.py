@@ -28,7 +28,6 @@ def test_table_without_models():
     table = decay_chain_to_dataframe(
         _dst_chain("D*+", stable_particles=["D+", "D0", "pi0"]),
         show_models=False,
-        show_model_params=False,
     )
 
     assert repr(table).splitlines() == [
@@ -49,20 +48,6 @@ def test_table_with_models_and_model_params():
         "0    D*+ -> D0 pi+         0.677        VSS             ",
         "1    D*+ -> D+ pi0         0.307        VSS             ",
         "2  D*+ -> D+ gamma         0.016  VSP_PWAVE             ",
-    ]
-
-
-def test_table_without_models_but_with_model_params():
-    table = decay_chain_to_dataframe(
-        _dst_chain("D*+", stable_particles=["D+", "D0", "pi0"]),
-        show_models=False,
-    )
-
-    assert repr(table).splitlines() == [
-        "             Decay  Effective BF Model params",
-        "0    D*+ -> D0 pi+         0.677             ",
-        "1    D*+ -> D+ pi0         0.307             ",
-        "2  D*+ -> D+ gamma         0.016             ",
     ]
 
 
@@ -131,7 +116,7 @@ def test_table_accepts_decay_chain_object():
     )
     dc = DecayChain.from_dict(chain)
 
-    table = decay_chain_to_dataframe(dc, show_models=False, show_model_params=False)
+    table = decay_chain_to_dataframe(dc, show_models=False)
 
     assert repr(table).splitlines() == [
         "           Decay  Effective BF",
@@ -145,7 +130,7 @@ def test_decay_chain_to_dataframe_method():
     )
     dc = DecayChain.from_dict(chain)
 
-    table = dc.to_dataframe(show_models=False, show_model_params=False)
+    table = dc.to_dataframe(show_models=False)
 
     assert repr(table).splitlines() == [
         "           Decay  Effective BF",
