@@ -11,13 +11,17 @@ from collections import Counter
 from collections.abc import Collection, Iterator, Sequence
 from copy import deepcopy
 from itertools import product
-from typing import Any, NoReturn, Self, TypedDict
+from typing import TYPE_CHECKING, Any, NoReturn, Self, TypedDict
 
 from particle import PDGID, ParticleNotFound
 from particle.converters import EvtGenName2PDGIDBiMap
 from particle.exceptions import MatchingIDNotFound
 
 from ..utils import DescriptorFormat, charge_conjugate_name
+from .table import decay_chain_to_dataframe
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 
 class DecayModeDict(TypedDict):
@@ -959,7 +963,8 @@ def _expand_decay_modes(
             #       allow for different conventions?
             final_state = DaughtersDict(expanded_mode).to_string()
             descriptor = DescriptorFormat.format_descriptor(mother, final_state, top)
-            expanded_modes += [descriptor]
+            if descriptor not in expanded_modes:
+                expanded_modes += [descriptor]
 
     decay_chain[orig_mother] = expanded_modes  # type: ignore[assignment]
 
@@ -1240,6 +1245,78 @@ class DecayChain:
             return {mother: result}
 
         return recursively_replace(self.mother)
+
+    def to_dataframe(self, *, show_models: bool = True) -> pd.DataFrame:
+        """
+        Return the decay chain as a ``pandas.DataFrame`` table.
+
+        Each row corresponds to one fully expanded decay chain, i.e. one
+        combination of decay modes obtained by choosing one mode for the
+        mother particle and, recursively, one mode for every decaying
+        daughter. The ``Effective BF`` column is the effective branching
+        fraction, i.e. the product of the branching fractions of all modes
+        along the chain. An empty decay chain gives an empty table with
+        the requested columns.
+
+        Decay models and their parameters can be added as extra columns with
+        ``show_models=True`` (the default).
+
+        Note
+        ----
+        The `tabulate` package is a popular package providing an alternative means to print out
+        the contents of the table as a nicely formatted table in HTML, LaTeX, etc.
+
+        Parameters
+        ----------
+        show_models: bool, optional, default=True
+            If True, add ``Model`` and ``Model params`` columns with the decay
+            model(s) and their parameters, respectively, used along each decay chain.
+
+        Returns
+        -------
+        pandas.DataFrame
+            A table with columns ``Decay`` and ``Effective BF``, plus optionally
+            ``Model`` and ``Model params``.
+
+        Raises
+        ------
+        ModuleNotFoundError
+            If ``pandas`` is not installed; install it with
+            ``pip install decaylanguage[modeling]``.
+
+        Notes
+        -----
+        Reading the ``Model`` and ``Model params`` columns: split each on
+        ``" ; "`` and the entries line up one-to-one with the decays in
+        ``Decay`` (same order: mother first, then sub-decays), with the
+        ``Model params`` entry giving the parameters of the ``Model``
+        entry at the same position. An empty entry means that decay has
+        no model (``Model``) or no parameters (``Model params``) — e.g.
+        ``"PHSP ; "`` is a ``PHSP`` decay followed by a sub-decay with
+        no model.
+
+        See also
+        --------
+        ``decaylanguage.DecFileParser.build_decay_chains`` for creating a decay
+        chain dict from parsing a .dec file.
+        ``decaylanguage.DecayChainViewer``: class for visualizing decay chains.
+
+        Examples
+        --------
+        >>> dm1 = DecayMode(0.028, 'K_S0 pi+ pi-', model='PHSP')
+        >>> dm2 = DecayMode(0.692, 'pi+ pi-', model='TAUHADNU',
+        ...                 model_params=[-0.108, 0.775])
+        >>> dc = DecayChain('D0', {'D0': dm1, 'K_S0': dm2})
+        >>> df = dc.to_dataframe()
+        >>> from tabulate import tabulate
+        >>> print(tabulate(df.to_dict(orient="records"), headers="keys", tablefmt="rst", floatfmt=".6g"))
+        ====================================  ==============  ===============  ==============
+        Decay                                   Effective BF  Model            Model params
+        ====================================  ==============  ===============  ==============
+        D0 -> K_S0 pi+ pi- ; K_S0 -> pi+ pi-        0.019376  PHSP ; TAUHADNU  ; -0.108 0.775
+        ====================================  ==============  ===============  ==============
+        """
+        return decay_chain_to_dataframe(self, show_models=show_models)
 
     def flatten(
         self,

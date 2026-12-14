@@ -2,6 +2,8 @@
 
 ## WIP - UNRELEASED
 
+* New API:
+  - Added `decaylanguage.decay_chain_to_dataframe` (and `DecayChain.to_dataframe`) to tabulate a decay chain as a `pandas.DataFrame`.
 * Decay-file parsing and validation:
   - Reject decay modes with a negative branching fraction as a parse error.
   - Speed up parsing of large decay files.
