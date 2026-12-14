@@ -8,8 +8,8 @@ Submodule with utilities to tabulate decay chains as a ``pandas.DataFrame``.
 Decay chains are typically provided by the parser of .dec decay files,
 see the ``DecFileParser`` class.
 
-``pandas`` is an optional dependency of ``decaylanguage`` (part of the
-``modeling`` extra), so it is only imported when
+``pandas`` is an optional dependency of ``decaylanguage``
+ (part of the ``modeling`` extra), so it is only imported when
 :func:`decay_chain_to_dataframe` is actually called. Importing this module,
 and importing ``decaylanguage`` itself, does not require ``pandas``.
 """
