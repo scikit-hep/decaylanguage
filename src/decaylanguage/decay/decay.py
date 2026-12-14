@@ -1254,7 +1254,7 @@ class DecayChain:
         combination of decay modes obtained by choosing one mode for the
         mother particle and, recursively, one mode for every decaying
         daughter. The ``Effective BF`` column is the effective branching
-        fraction: the product of the branching fractions of all modes
+        fraction, i.e. the product of the branching fractions of all modes
         along the chain. An empty decay chain gives an empty table with
         the requested columns.
 
@@ -1263,14 +1263,14 @@ class DecayChain:
 
         Note
         ----
-        The `tabulate` package is suggested as a means to print out
-        the contents of the table as a nicely formatted table.
+        The `tabulate` package is a popular package providing an alternative means to print out
+        the contents of the table as a nicely formatted table in HTML, LaTeX, etc.
 
         Parameters
         ----------
         show_models: bool, optional, default=True
             If True, add ``Model`` and ``Model params`` columns with the decay
-            model(s) and their parameters used along each decay chain.
+            model(s) and their parameters, respectively, used along each decay chain.
 
         Returns
         -------
