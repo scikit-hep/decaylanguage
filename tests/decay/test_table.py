@@ -104,10 +104,10 @@ def test_table_preserves_empty_model_entries():
 
     table = decay_chain_to_dataframe(dc)
 
-    assert list(table["Decay"]) == ["D0 -> K_S0 pi+ pi- ; K_S0 -> pi+ pi-"]
-    assert list(table["Effective BF"]) == [approx(0.028 * 0.692)]
-    assert list(table["Model"]) == ["PHSP ; "]
-    assert list(table["Model params"]) == [" ; "]
+    assert repr(table).splitlines() == [
+        "                                  Decay  Effective BF    Model Model params",
+        "0  D0 -> K_S0 pi+ pi- ; K_S0 -> pi+ pi-      0.019376  PHSP ;            ; ",
+    ]
 
 
 def test_table_accepts_decay_chain_object():
