@@ -1262,10 +1262,12 @@ Continuing but be warned of possible side effects ..."""
 
     @property
     def number_of_decays(self) -> int:
-        """Return the number of ``Decay ... Enddecay`` statements in the parsed .dec file.
+        """
+        Return the number of particle decays, as defined by
+        ``Decay ... Enddecay`` statements, in the parsed .dec file.
 
         Empty statements (a particle defined as stable, with no decay modes)
-        are counted too.
+        are counted as well.
         """
         self._check_parsing()
         assert self._parsed_decays is not None
