@@ -1262,7 +1262,13 @@ Continuing but be warned of possible side effects ..."""
 
     @property
     def number_of_decays(self) -> int:
-        """Return the number of particle decays defined in the parsed .dec file."""
+        """
+        Return the number of particle decays, as defined by
+        ``Decay ... Enddecay`` statements, in the parsed .dec file.
+
+        Empty statements (a particle defined as stable, with no decay modes)
+        are counted as well.
+        """
         self._check_parsing()
         assert self._parsed_decays is not None
 
@@ -1616,7 +1622,7 @@ Continuing but be warned of possible side effects ..."""
             p_name: str,
             current_effective_bf: float = 1.0,
         ) -> dict[str, list[DecayModeDict]]:
-            info = []
+            info: list[DecayModeDict] = []
 
             for dm in self._find_decay_modes(p_name):
                 # Check the cut before extracting final states and model details.
@@ -1639,9 +1645,11 @@ Continuing but be warned of possible side effects ..."""
                             fs,
                             current_effective_bf=current_effective_bf * d["bf"],
                         )
+                        if not _info[fs]:
+                            if self._find_decay_modes(fs):
+                                break  # daughter had decays but all were filtered
+                            continue  # an empty decay table means stable
                         d["fs"][i] = _info  # type: ignore[index]
-                        if (minimum_effective_bf is not None) and (_info[fs] == []):
-                            break  # daughter had decays but all filtered, so skip
                     # if fs does not have decays defined in the parsed file
                     except DecayNotFound:
                         pass

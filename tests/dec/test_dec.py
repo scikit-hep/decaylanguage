@@ -1381,6 +1381,25 @@ def test_build_decay_chains_minimum_effective_bf_none_is_no_filter() -> None:
     ) == p.build_decay_chains("D*+")
 
 
+@pytest.mark.parametrize("threshold", [None, 0.0, 0.5])
+def test_build_decay_chains_empty_daughter_is_stable(
+    threshold: float | None,
+) -> None:
+    p = DecFileParser.from_string(
+        """Decay D+
+1.0 K_S0 pi+ PHSP;
+Enddecay
+Decay K_S0
+Enddecay
+"""
+    )
+    p.parse()
+
+    assert p.build_decay_chains("D+", minimum_effective_bf=threshold) == {
+        "D+": [{"bf": 1.0, "fs": ["K_S0", "pi+"], "model": "PHSP", "model_params": ""}]
+    }
+
+
 def test_build_decay_chains_minimum_effective_bf_no_output() -> None:
     """Too stringent a threshold - no chain survives."""
     p = DecFileParser(DIR / "../data/test_example_Dst.dec")
