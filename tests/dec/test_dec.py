@@ -36,6 +36,7 @@ from decaylanguage.dec.dec import (
     SelfChargeConjWarning,
     SelfConjugateCDecayWarning,
     UnknownDecayModelError,
+    _build_lark_parser,
     get_branching_fraction,
     get_decay_mother_name,
     get_final_state_particle_names,
@@ -2147,3 +2148,9 @@ def test_align_items_complex_wrong_align_mode() -> None:
 
     with pytest.raises(ValueError, match="Unknown align mode"):
         _ = DecFileParser._align_items(to_align, align_mode="nonexistent")
+
+
+def test_model_name_case_insensitive_matches_longest():
+    grammar = "start: MODEL_NAME\nMODEL_NAME: /MODEL_NAME_PLACEHOLDER/i\n"
+    parser = _build_lark_parser(grammar, "lalr", "auto", ("A", "aA"))
+    assert parser.parse("Aa").children == [Token("MODEL_NAME", "Aa")]

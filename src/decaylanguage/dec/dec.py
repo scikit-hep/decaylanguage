@@ -46,7 +46,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Iterator
 from functools import cache
 from io import StringIO
-from itertools import chain, zip_longest
+from itertools import chain, groupby, zip_longest
 from pathlib import Path
 from typing import Any, Self
 
@@ -189,6 +189,39 @@ def _bundled_decfile_grammar() -> str:
     return data.basepath.joinpath("decfile.lark").read_text(encoding="utf-8")
 
 
+def _words_fast_regex(words: Iterable[str]) -> str:
+    """
+    Return a regex that matches any of ``words``, with shared prefixes factored
+    out. This is faster to match than a plain alternation, and like a
+    longest-first alternation it tries longer words first.
+
+    >>> _words_fast_regex(["PHSP", "PHOTOS", "PHSP_CP"])
+    'PH(?:OTOS|SP(?:_CP)?)'
+    """
+    sorted_words = sorted(set(words))
+    optional = sorted_words[:1] == [""]
+    branches: list[str] = [
+        re.escape(first) + _words_fast_regex(word[1:] for word in group)
+        for first, group in groupby(sorted_words, key=lambda word: word[:1])
+        if first
+    ]
+
+    if not branches:
+        return ""
+    if len(branches) == 1 and not optional:
+        return branches[0]
+
+    return f"(?:{'|'.join(branches)})" + ("?" if optional else "")
+
+
+def _words_simple_regex(words: Iterable[str]) -> str:
+    """
+    Return a regex that matches any of ``words``, longest first, so the
+    longest match wins.
+    """
+    return "|".join(re.escape(name) for name in sorted(words, key=len, reverse=True))
+
+
 @cache
 def _build_lark_parser(
     grammar: str,
@@ -206,14 +239,22 @@ def _build_lark_parser(
     A cached Lark parser is safe to reuse across ``.parse()`` calls: parsing
     produces a fresh tree each time and does not mutate the parser.
     """
-    # Build the model regex alternation once.
-    modelstr = rf"(?:{'|'.join(re.escape(dm) for dm in sorted(decay_models, key=len, reverse=True))})"
 
     def edit_model_name_terminals(t: TerminalDef) -> None:
-        if t.name == "MODEL_NAME":
-            t.pattern.value = t.pattern.value.replace(
-                "MODEL_NAME_PLACEHOLDER", modelstr
-            )
+        if t.name != "MODEL_NAME":
+            return
+
+        # With the case-insensitive flag, more than one branch of the fast
+        # regex can match, so it can miss the longest name. Other flags are safe.
+        model_names = (
+            _words_simple_regex(decay_models)
+            if "i" in t.pattern.flags
+            else _words_fast_regex(decay_models)
+        )
+
+        t.pattern.value = t.pattern.value.replace(
+            "MODEL_NAME_PLACEHOLDER", f"(?:{model_names})"
+        )
 
     return Lark(
         grammar,
