@@ -189,20 +189,37 @@ def _bundled_decfile_grammar() -> str:
     return data.basepath.joinpath("decfile.lark").read_text(encoding="utf-8")
 
 
-def _factor_model_names(names: list[str]) -> str:
-    """Factor shared prefixes in sorted, distinct model names."""
-    alternatives: list[str] = [
-        re.escape(prefix) + _factor_model_names([name[1:] for name in matches])
-        for prefix, matches in groupby(names, key=lambda name: name[:1])
-        if prefix
+def _words_fast_regex(words: Iterable[str]) -> str:
+    """
+    Return a regex that matches any of ``words``, with shared prefixes factored
+    out. This is faster to match than a plain alternation, and like a
+    longest-first alternation it tries longer words first.
+
+    >>> _words_fast_regex(["PHSP", "PHOTOS", "PHSP_CP"])
+    'PH(?:OTOS|SP(?:_CP)?)'
+    """
+    sorted_words = sorted(set(words))
+    optional = sorted_words[:1] == [""]
+    branches: list[str] = [
+        re.escape(first) + _words_fast_regex(word[1:] for word in group)
+        for first, group in groupby(sorted_words, key=lambda word: word[:1])
+        if first
     ]
-    if not alternatives:
+
+    if not branches:
         return ""
-    if not names[0]:
-        return f"(?:{'|'.join(alternatives)})?"
-    if len(alternatives) == 1:
-        return alternatives[0]
-    return f"(?:{'|'.join(alternatives)})"
+    if len(branches) == 1 and not optional:
+        return branches[0]
+
+    return f"(?:{'|'.join(branches)})" + ("?" if optional else "")
+
+
+def _words_simple_regex(words: Iterable[str]) -> str:
+    """
+    Return a regex that matches any of ``words``, longest first, so the
+    longest match wins.
+    """
+    return "|".join(re.escape(name) for name in sorted(words, key=len, reverse=True))
 
 
 @cache
@@ -226,16 +243,15 @@ def _build_lark_parser(
     def edit_model_name_terminals(t: TerminalDef) -> None:
         if t.name != "MODEL_NAME":
             return
-        if (
-            decay_models == known_decay_models
-            and t.pattern.value == r"MODEL_NAME_PLACEHOLDER\b"
-            and not t.pattern.flags
-        ):
-            model_names = _factor_model_names(sorted(decay_models))
-        else:
-            model_names = "|".join(
-                re.escape(name) for name in sorted(decay_models, key=len, reverse=True)
-            )
+
+        # With the case-insensitive flag, more than one branch of the fast
+        # regex can match, so it can miss the longest name. Other flags are safe.
+        model_names = (
+            _words_simple_regex(decay_models)
+            if "i" in t.pattern.flags
+            else _words_fast_regex(decay_models)
+        )
+
         t.pattern.value = t.pattern.value.replace(
             "MODEL_NAME_PLACEHOLDER", f"(?:{model_names})"
         )
