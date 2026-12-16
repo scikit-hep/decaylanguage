@@ -1,18 +1,24 @@
 # Changelog
 
-## WIP - UNRELEASED
+## Version 1.2.0 (2026-12-16)
 
 * New API:
-  - Added `decaylanguage.decay_chain_to_dataframe` (and `DecayChain.to_dataframe`) to tabulate a decay chain as a `pandas.DataFrame`.
+  - Added `decaylanguage.decay_chain_to_dataframe` and `DecayChain.to_dataframe`
+    to tabulate a decay chain as a `pandas.DataFrame`.
 * Decay-file parsing and validation:
-  - Reject decay modes with a negative branching fraction as a parse error.
-  - Speed up parsing of large decay files.
-  - Speed up building decay chains when `minimum_effective_bf` is set.
+  - Updated to the latest LHCb main file DECAY.DEC.
+  - Lark grammar enhancement to reject decay modes with a negative branching fraction as a parse error.
   - Treat particles with empty decay table as stable in `build_decay_chains`.
   - Correctly handle multiple `CDecay` statements for self-conjugate particles.
+  - Fixed `DecFileParser.expand_decay_modes(...)` for symmetric decay modes.
+  - Speed up parsing of large decay files and other parsing performance improvements.
+  - Speed up building decay chains when `minimum_effective_bf` is set.
 * Dependencies:
   - Require dependency on ``Particle`` >= 1.1.0
     to pick up the PDG ID scheme changes for tetraquarks and pentaquarks.
+* CI and tests:
+  - Improve the benchmarking suite to run on large, master, decay files.
+  - Updates and improvements to pre-commit hooks and CI YAML files.
 
 ## Version 1.1.4 (2026-11-17)
 
