@@ -76,9 +76,9 @@ def evtgen_name_is_particle(name: str) -> bool:
     """
     Check if an EvtGen name is known to the PDG.
 
-    Do not use from Particle.from_evtgen_name(name) because the particle
+    Does not use from Particle.from_evtgen_name(name) because the particle
     may not be known experimentally, though the EvtGen name - PDG ID match
-    is sufficient to check that name refers to an actually particle name.
+    is sufficient to check that name refers to an actual particle name.
 
     Parameters
     ----------
@@ -106,7 +106,7 @@ def particle_from_string_name(name: str) -> Particle:
 
 
 def particle_list_from_string_name(name: str) -> list[Particle]:
-    "Get a list of particles from an AmpGen style name."
+    """Get a list of particles from an AmpGen style name."""
 
     # Forcible override
     particle = None
@@ -142,7 +142,7 @@ def particle_list_from_string_name(name: str) -> list[Particle]:
 
 def _from_group_dict_list(mat: dict[str, Any]) -> list[Particle]:
     """
-    Internal helper class for the functions ``from_string`` and ``from_string_list``
+    Internal helper function for ``particle_list_from_string_name``
     for fuzzy finding of particle names used by AmpGen.
     """
     kw: dict[str, Any] = {
