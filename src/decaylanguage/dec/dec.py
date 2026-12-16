@@ -507,9 +507,20 @@ class DecFileParser:
         # variable names with actual values provided via 'Define' statements,
         # and perform the replacements name -> value where relevant.
         # Do also a replacement of 'a_float' with a_float.
-        dict_define_defs = self.dict_definitions()
+        replacement = DecayModelParamValueReplacement(
+            define_defs=self.dict_definitions()
+        )
+        direct = isinstance(parsed_file, _BundledDecFileTree)
         for tree in self._parsed_decays:
-            DecayModelParamValueReplacement(define_defs=dict_define_defs).visit(tree)
+            if not direct:
+                replacement.visit(tree)
+                continue
+            # Skip the parent particle. Each decay line ends with a model and its optional parameters.
+            for line in tree.children[1:]:
+                model = line.children[-1]
+                if len(model.children) == 2:
+                    replacement.model_options(model.children[1])
+
         # Create on the fly the decays to be copied, if requested
         if self.dict_decays2copy():
             self._add_decays_to_be_copied()
@@ -608,7 +619,11 @@ class DecFileParser:
             # since wrapper rules may nest `decayline` or `model` nodes deeper.
             needs_replacement = not direct
             for line in _matching_trees(decay, "decayline", direct=direct):
-                model = next(_matching_trees(line, "model", direct=direct))
+                model = (
+                    line.children[-1]
+                    if direct
+                    else next(_matching_trees(line, "model", direct=False))
+                )
                 if not isinstance(model.children[0], Tree):
                     continue
                 needs_replacement = True
