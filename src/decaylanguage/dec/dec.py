@@ -1233,16 +1233,10 @@ Skipping creation of charge-conjugate decay Tree."""
             except Exception:  # noqa: BLE001
                 return True
 
-        not_conjugated: list[int] = []
-        for i, t in enumerate(cdecays):
-            if _is_not_self_conj(t):
-                ChargeConjugateReplacement(charge_conj_defs=dict_cc_names).visit(t)
-            else:
-                not_conjugated.append(i)
-
-        # ... do not forget to remove from the list those Trees that did not get CC replaced above
-        for i in not_conjugated:
-            del cdecays[i]
+        # ... dropping the Trees of self-conjugate particles, which are not CC replaced
+        cdecays = [t for t in cdecays if _is_not_self_conj(t)]
+        for t in cdecays:
+            ChargeConjugateReplacement(charge_conj_defs=dict_cc_names).visit(t)
         # ... and add all these charge-conjugate decays to the list of decays!
         self._parsed_decays.extend(cdecays)
         self._decay_modes_index = None
