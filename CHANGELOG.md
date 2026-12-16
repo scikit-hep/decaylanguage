@@ -8,7 +8,8 @@
   - Reject decay modes with a negative branching fraction as a parse error.
   - Speed up parsing of large decay files.
   - Speed up building decay chains when `minimum_effective_bf` is set.
-  - Treat particles with empty decay table as stable in `build_decay_chains`
+  - Treat particles with empty decay table as stable in `build_decay_chains`.
+  - Correctly handle multiple `CDecay` statements for self-conjugate particles.
 * Dependencies:
   - Require dependency on ``Particle`` >= 1.1.0
     to pick up the PDG ID scheme changes for tetraquarks and pentaquarks.

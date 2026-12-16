@@ -1110,6 +1110,8 @@ End
     ):
         p.parse()
 
+    assert p.list_charge_conjugate_decays() == ["My_phi"]
+
 
 def test_CDecay_self_conjugate_with_Aliases() -> None:
     """
@@ -1142,6 +1144,51 @@ End
     assert p.number_of_decays == 1
 
     assert p.list_decay_mother_names() == ["MyPi0"]
+    assert p.list_charge_conjugate_decays() == ["Myanti-pi0"]
+
+
+def test_several_CDecay_self_conjugate_with_Aliases() -> None:
+    """
+    Test similar to the one above, but with several CDecay statements.
+    """
+    s = """
+Alias MyK_S0 K_S0
+Alias Myanti-K_S0 K_S0
+ChargeConj MyK_S0 Myanti-K_S0
+
+Alias MyPi0 pi0
+Alias Myanti-pi0 pi0
+ChargeConj MyPi0 Myanti-pi0
+
+Alias MyD+ D+
+Alias MyD- D-
+ChargeConj MyD+ MyD-
+
+Decay MyK_S0
+1.0   pi+   pi-   PHSP;
+Enddecay
+
+Decay MyPi0
+1.0   gamma   gamma   PHSP;
+Enddecay
+
+Decay MyD+
+1.0   K-   pi+   pi+   PHSP;
+Enddecay
+
+CDecay Myanti-K_S0
+CDecay Myanti-pi0
+CDecay MyD-
+
+End
+"""
+    p = DecFileParser.from_string(s)
+    with pytest.warns(SelfConjugateCDecayWarning) as record:
+        p.parse()
+
+    assert len([w for w in record if w.category is SelfConjugateCDecayWarning]) == 2
+    assert sorted(p.list_decay_mother_names()) == ["MyD+", "MyD-", "MyK_S0", "MyPi0"]
+    assert p.list_charge_conjugate_decays() == ["MyD-", "Myanti-K_S0", "Myanti-pi0"]
 
 
 def test_duplicate_CDecay_definitions_are_only_applied_once() -> None:
