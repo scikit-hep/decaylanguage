@@ -100,6 +100,11 @@ def particle_from_string_name(name: str) -> Particle:
     """
     Get a particle from an AmpGen style name.
 
+    Parameters
+    ----------
+    name: str
+        AmpGen style particle name, e.g. ``'K~*0'``.
+
     Returns
     -------
     out: Particle
@@ -116,6 +121,11 @@ def particle_from_string_name(name: str) -> Particle:
 def particle_list_from_string_name(name: str) -> list[Particle]:
     """
     Get a list of particles from an AmpGen style name.
+
+    Parameters
+    ----------
+    name: str
+        AmpGen style particle name, e.g. ``'K~*0'``.
 
     Returns
     -------
@@ -159,6 +169,11 @@ def _from_group_dict_list(mat: dict[str, Any]) -> list[Particle]:
     """
     Internal helper function for ``particle_list_from_string_name``
     for fuzzy finding of particle names used by AmpGen.
+
+    Parameters
+    ----------
+    mat: dict[str, Any]
+        Named groups from a match of the ``_getname`` regex.
 
     Returns
     -------
