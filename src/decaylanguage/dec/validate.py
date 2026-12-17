@@ -239,7 +239,7 @@ def _diagnostic_from_exception(path: Path, exc: Exception) -> Diagnostic:
                 column = len(source_line) + 1
             elif isinstance(line, int) and line > 0:
                 source_line = source_lines[line - 1]
-        except Exception:  # noqa: BLE001
+        except Exception:  # pragma: no cover  # noqa: BLE001
             source_line = None
 
     if isinstance(exc, (UnexpectedToken, UnexpectedEOF, UnexpectedCharacters)):
