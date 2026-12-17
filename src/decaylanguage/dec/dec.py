@@ -2359,7 +2359,8 @@ def get_particle_property_definitions(parsed_file: Tree) -> dict[str, dict[str, 
         }
     except ParticlePropertyError:
         raise
-    except Exception as err:
+    # This line should never be reached
+    except Exception as err:  # pragma: no cover
         raise RuntimeError(
             "Input parsed file does not seem to have the expected structure."
         ) from err
@@ -2437,7 +2438,9 @@ def get_jetset_definitions(
         except ValueError:
             try:
                 return float(n)
-            except ValueError:
+            # This line should never be reached given that the decfile parsing
+            # and regex above require a number as string, int or float
+            except ValueError:  # pragma: no cover
                 # pass though non-numbers unchanged
                 return n
 
@@ -2492,9 +2495,10 @@ def get_lineshape_settings(
             if tree.children[1].value not in d:
                 d[tree.children[1].value] = {"lineshape": tree.children[0].value}
             else:
+                # This line should never be reached
                 raise RuntimeError(
                     "Input parsed file does not seem to have the expected structure for the lineshape definitions."
-                )
+                )  # pragma: no cover
 
         # Blatt-Weisskopf barrier factor for a lineshape
         for tree in parsed_file.find_data("setlsbw"):
@@ -2634,4 +2638,4 @@ def _str_to_bool(arg: str) -> bool:
 
     raise ValueError(
         f"String {arg!r} cannot be converted to boolean! Only 'yes/no' accepted."
-    )
+    )  # pragma: no cover
