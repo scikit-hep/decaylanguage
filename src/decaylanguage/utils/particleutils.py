@@ -109,6 +109,11 @@ def particle_from_string_name(name: str) -> Particle:
     -------
     out: Particle
         The best matching particle.
+
+    Raises
+    ------
+    ParticleNotFound
+        If no particle matches the name.
     """
     matches = particle_list_from_string_name(name)
     if matches:
@@ -179,6 +184,11 @@ def _from_group_dict_list(mat: dict[str, Any]) -> list[Particle]:
     -------
     out: list[Particle]
         Matching particles, sorted if there is more than one.
+
+    Raises
+    ------
+    ParticleNotFound
+        If no particle matches the name.
     """
     kw: dict[str, Any] = {
         "particle": (
