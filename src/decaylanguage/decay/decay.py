@@ -1118,7 +1118,7 @@ class DecayChain:
         assert len(descriptors) == 1
         return descriptors[0]
 
-    def print_as_tree(self) -> None:  # pragma: no cover
+    def print_as_tree(self) -> None:
         """
         Tree-structure like print of the entire decay chain.
 
@@ -1164,43 +1164,20 @@ class DecayChain:
         |         +--> gamma
         +--> pi+
         """
-        indent = 4
-        arrow = "+--> "
-        bar = "|"  # pylint: disable=disallowed-name
 
-        # TODO: simplify logic and perform further checks
-        def _print(
-            decay_dict: DecayChainDict,
-            depth: int = 0,
-            link: bool = False,
-            last: bool = False,
-        ) -> None:
-            mother = next(iter(decay_dict.keys()))
-            prefix = bar if (link and depth > 1) else ""
-            prefix = prefix + " " * indent * (depth - 1)
-            for i_decay in decay_dict[mother]:
-                print(prefix, arrow if depth > 0 else "", mother, sep="")  # noqa: T201
-                fsps = i_decay["fs"]
-                n = len(list(fsps))
-                depth += 1
-                for j, fsp in enumerate(fsps):
-                    prefix = bar if (link and depth > 1) else ""
-                    if last:
-                        prefix = prefix + " " * indent * (depth - 1) + " "
-                    else:
-                        prefix = (prefix + " " * indent) * (depth - 1)
-                    if isinstance(fsp, str):
-                        print(prefix, arrow, fsp, sep="")  # noqa: T201
-                    else:
-                        _print(
-                            fsp,
-                            depth=depth,
-                            link=(link or (j < n - 1)),
-                            last=(j == n - 1),
-                        )
+        def _print(decay_dict: DecayChainDict, prefix: str = "") -> None:
+            for decay in _get_modes(decay_dict):
+                fs = _get_fs(decay)
+                for i, fsp in enumerate(fs, start=1):
+                    is_decaying = isinstance(fsp, dict)
+                    name = next(iter(fsp)) if is_decaying else fsp
+                    print(f"{prefix}+--> {name}")  # noqa: T201
+                    if is_decaying:
+                        # The bar connects to the next particle of this decay, if any
+                        _print(fsp, prefix + ("|    " if i < len(fs) else "     "))
 
-        dc_dict = self.to_dict()
-        _print(dc_dict)
+        print(self.mother)  # noqa: T201
+        _print(self.to_dict())
 
     def to_dict(self) -> DecayChainDict:
         """

@@ -861,3 +861,63 @@ def test_expand_decay_modes_symmetric_fs() -> None:
         "B0 -> (pi0 -> e+ e-) (pi0 -> gamma gamma)",
         "B0 -> (pi0 -> e+ e-) (pi0 -> e+ e-)",
     ]
+
+
+def test_DecayChain_print_as_tree(capsys):
+    dc = DecayChain(
+        "B0",
+        {
+            "B0": DecayMode(0.05, "D*- mu+ nu_mu"),
+            "D*-": DecayMode(0.677, "anti-D0 pi-"),
+            "anti-D0": DecayMode(0.0124, "K_S0 pi0"),
+            "K_S0": DecayMode(0.692, "pi+ pi-"),
+            "pi0": DecayMode(0.98823, "gamma gamma"),
+        },
+    )
+    dc.print_as_tree()
+
+    assert (
+        capsys.readouterr().out
+        == """\
+B0
++--> D*-
+|    +--> anti-D0
+|    |    +--> K_S0
+|    |    |    +--> pi+
+|    |    |    +--> pi-
+|    |    +--> pi0
+|    |         +--> gamma
+|    |         +--> gamma
+|    +--> pi-
++--> mu+
++--> nu_mu
+"""
+    )
+
+
+def test_DecayChain_print_as_tree_last_particle_decays(capsys):
+    dc = DecayChain(
+        "B+",
+        {
+            "B+": DecayMode(6.2e-4, "K+ psi(2S)"),
+            "psi(2S)": DecayMode(1.3e-3, "J/psi pi0"),
+            "J/psi": DecayMode(0.0596, "mu+ mu-"),
+            "pi0": DecayMode(0.98823, "gamma gamma"),
+        },
+    )
+    dc.print_as_tree()
+
+    assert (
+        capsys.readouterr().out
+        == """\
+B+
++--> K+
++--> psi(2S)
+     +--> J/psi
+     |    +--> mu+
+     |    +--> mu-
+     +--> pi0
+          +--> gamma
+          +--> gamma
+"""
+    )
