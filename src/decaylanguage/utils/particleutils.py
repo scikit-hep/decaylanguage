@@ -189,6 +189,10 @@ def _from_group_dict_list(mat: dict[str, Any]) -> list[Particle]:
     ------
     ParticleNotFound
         If no particle matches the name.
+
+    Note
+    ----
+    Helper function not meant to be used directly!
     """
     kw: dict[str, Any] = {
         "particle": (
