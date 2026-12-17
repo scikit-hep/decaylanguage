@@ -84,6 +84,11 @@ def evtgen_name_is_particle(name: str) -> bool:
     ----------
     name: str
         Input particle EvtGen name.
+
+    Returns
+    -------
+    out: bool
+        True if the EvtGen name has a matching PDG ID, False otherwise.
     """
     try:
         return EvtGenName2PDGIDBiMap[name] is not None
@@ -95,7 +100,10 @@ def particle_from_string_name(name: str) -> Particle:
     """
     Get a particle from an AmpGen style name.
 
-    Note: the best match is returned.
+    Returns
+    -------
+    out: Particle
+        The best matching particle.
     """
     matches = particle_list_from_string_name(name)
     if matches:
@@ -106,7 +114,14 @@ def particle_from_string_name(name: str) -> Particle:
 
 
 def particle_list_from_string_name(name: str) -> list[Particle]:
-    """Get a list of particles from an AmpGen style name."""
+    """
+    Get a list of particles from an AmpGen style name.
+
+    Returns
+    -------
+    out: list[Particle]
+        All matching particles, or an empty list if none match.
+    """
 
     # Forcible override
     particle = None
@@ -144,6 +159,11 @@ def _from_group_dict_list(mat: dict[str, Any]) -> list[Particle]:
     """
     Internal helper function for ``particle_list_from_string_name``
     for fuzzy finding of particle names used by AmpGen.
+
+    Returns
+    -------
+    out: list[Particle]
+        Matching particles, sorted if there is more than one.
     """
     kw: dict[str, Any] = {
         "particle": (
