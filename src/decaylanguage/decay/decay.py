@@ -1163,6 +1163,25 @@ class DecayChain:
         |         +--> gamma
         |         +--> gamma
         +--> pi+
+
+        >>> dm1 = DecayMode(0.00266, 'D*- pi+')
+        >>> dm2 = DecayMode(0.677, 'anti-D0 pi-')
+        >>> dm3 = DecayMode(0.0124, 'K_S0 pi0')
+        >>> dm4 = DecayMode(0.692, 'pi+ pi-')
+        >>> dm5 = DecayMode(0.98823, 'gamma gamma')
+        >>> dc = DecayChain('B0', {'B0':dm1, 'D*-':dm2, 'anti-D0':dm3, 'K_S0':dm4, 'pi0':dm5})
+        >>> dc.print_as_tree()
+        B0
+        +--> D*-
+        |    +--> anti-D0
+        |    |    +--> K_S0
+        |    |    |    +--> pi+
+        |    |    |    +--> pi-
+        |    |    +--> pi0
+        |    |         +--> gamma
+        |    |         +--> gamma
+        |    +--> pi-
+        +--> pi+
         """
 
         def _print(decay_dict: DecayChainDict, prefix: str = "") -> None:
