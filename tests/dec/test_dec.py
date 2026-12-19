@@ -1014,6 +1014,36 @@ def test_duplicate_decay_definitions() -> None:
     assert p.list_decay_mother_names() == ["Sigma(1775)0", "anti-Sigma(1775)0"]
 
 
+def test_duplicate_decay_definitions_first_is_conjugated_and_copied(
+    tmp_path: Path,
+) -> None:
+    """A user file can redefine a decay of the main file, which is parsed after it."""
+    user = tmp_path / "user.dec"
+    main = tmp_path / "main.dec"
+    user.write_text(
+        "Decay tau-\n1.0 pi- nu_tau PHSP;\nEnddecay\nEnd\n", encoding="utf_8"
+    )
+    main.write_text(
+        """Alias Mytau- tau-
+Decay tau-
+1.0 e- anti-nu_e nu_tau PHSP;
+Enddecay
+CDecay tau+
+CopyDecay Mytau- tau-
+End
+""",
+        encoding="utf_8",
+    )
+
+    p = DecFileParser(user, main)
+    with pytest.warns(DuplicateDecayWarning, match="tau-"):
+        p.parse()
+
+    assert p.list_decay_modes("tau-") == [["pi-", "nu_tau"]]
+    assert p.list_decay_modes("tau+") == [["pi+", "anti-nu_tau"]]
+    assert p.list_decay_modes("Mytau-") == [["pi-", "nu_tau"]]
+
+
 def test_CDecay_minimalistic_and_incomplete() -> None:
     s = """CDecay   D-
 End

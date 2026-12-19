@@ -1,5 +1,11 @@
 # Changelog
 
+## WIP - UNRELEASED
+
+* Decay-file parsing and validation:
+  - Apply `CDecay` and `CopyDecay` statements to the first `Decay` block of a particle that is redefined,
+    i.e. the one that is kept.
+
 ## Version 1.2.0 (2026-12-16)
 
 * New API:
