@@ -1,5 +1,10 @@
 # Changelog
 
+## WIP - UNRELEASED
+
+* Documentation:
+  - Improved docstrings of the `utils.particleutils` module.
+
 ## Version 1.2.0 (2026-12-16)
 
 * New API:

@@ -76,14 +76,19 @@ def evtgen_name_is_particle(name: str) -> bool:
     """
     Check if an EvtGen name is known to the PDG.
 
-    Do not use from Particle.from_evtgen_name(name) because the particle
+    Does not use from Particle.from_evtgen_name(name) because the particle
     may not be known experimentally, though the EvtGen name - PDG ID match
-    is sufficient to check that name refers to an actually particle name.
+    is sufficient to check that name refers to an actual particle name.
 
     Parameters
     ----------
     name: str
         Input particle EvtGen name.
+
+    Returns
+    -------
+    out: bool
+        True if the EvtGen name has a matching PDG ID, False otherwise.
     """
     try:
         return EvtGenName2PDGIDBiMap[name] is not None
@@ -95,7 +100,20 @@ def particle_from_string_name(name: str) -> Particle:
     """
     Get a particle from an AmpGen style name.
 
-    Note: the best match is returned.
+    Parameters
+    ----------
+    name: str
+        AmpGen style particle name, e.g. ``'K~*0'``.
+
+    Returns
+    -------
+    out: Particle
+        The best matching particle.
+
+    Raises
+    ------
+    ParticleNotFound
+        If no particle matches the name.
     """
     matches = particle_list_from_string_name(name)
     if matches:
@@ -106,7 +124,19 @@ def particle_from_string_name(name: str) -> Particle:
 
 
 def particle_list_from_string_name(name: str) -> list[Particle]:
-    "Get a list of particles from an AmpGen style name."
+    """
+    Get a list of particles from an AmpGen style name.
+
+    Parameters
+    ----------
+    name: str
+        AmpGen style particle name, e.g. ``'K~*0'``.
+
+    Returns
+    -------
+    out: list[Particle]
+        All matching particles, or an empty list if none match.
+    """
 
     # Forcible override
     particle = None
@@ -142,8 +172,27 @@ def particle_list_from_string_name(name: str) -> list[Particle]:
 
 def _from_group_dict_list(mat: dict[str, Any]) -> list[Particle]:
     """
-    Internal helper class for the functions ``from_string`` and ``from_string_list``
+    Internal helper function for ``particle_list_from_string_name``
     for fuzzy finding of particle names used by AmpGen.
+
+    Parameters
+    ----------
+    mat: dict[str, Any]
+        Named groups from a match of the ``_getname`` regex.
+
+    Returns
+    -------
+    out: list[Particle]
+        Matching particles, sorted if there is more than one.
+
+    Raises
+    ------
+    ParticleNotFound
+        If no particle matches the name.
+
+    Note
+    ----
+    Helper function not meant to be used directly!
     """
     kw: dict[str, Any] = {
         "particle": (

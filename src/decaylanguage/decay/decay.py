@@ -529,7 +529,7 @@ class DecayMode:
 
         Returns
         -------
-        out: dict
+        out: dict[str, int | float | str | list[str]]
             Dictionary with keys ``'bf'``, ``'fs'``, ``'model'`` and
             ``'model_params'``, plus any extra metadata.
 
@@ -650,10 +650,10 @@ def _build_decay_modes(
 
     Parameters
     ----------
-    decay_modes: dict
+    decay_modes: dict[str, DecayMode]
         A dict to be populated with the decay modes ``DecayMode``
         built from the input decay chain dictionary.
-    dc_dict: dict
+    dc_dict: DecayChainDict
         The input decay chain dictionary.
 
     Raises
@@ -765,7 +765,7 @@ def _get_modes(decay_chain: dict[str, T]) -> T:
 
     Parameters
     ----------
-    decay_chain: dict
+    decay_chain: dict[str, T]
         A dict with a single key, the mother particle, whose value
         is its list of decay modes.
 
