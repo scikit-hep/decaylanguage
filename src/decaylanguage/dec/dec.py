@@ -1039,6 +1039,19 @@ class DecFileParser:
         self._parsed_decays = get_decays(self._parsed_dec_file)
         self._decay_modes_index = None
 
+    def _first_decay_trees(self) -> dict[str, Tree]:
+        """
+        Map each mother particle name to its first decay Tree.
+
+        If a particle has several 'Decay' blocks, ``_check_parsed_decays`` keeps
+        the first one, so 'CopyDecay' and 'CDecay' need to use that one too.
+        """
+        assert self._parsed_decays is not None
+        name2tree: dict[str, Tree] = {}
+        for tree in self._parsed_decays:
+            name2tree.setdefault(get_decay_mother_name(tree), tree)
+        return name2tree
+
     def _add_decays_to_be_copied(self) -> None:
         """
         Create the copies of the Lark Tree instances of decays specified
@@ -1057,18 +1070,14 @@ class DecFileParser:
         decays2copy = self.dict_decays2copy()
         assert self._parsed_decays is not None
 
-        # match name -> position in list self._parsed_decays
-        name2treepos = {
-            t.children[0].children[0].value: i
-            for i, t in enumerate(self._parsed_decays)
-        }
+        name2tree = self._first_decay_trees()
 
         # Make the copies taking care to change the name of the mother particle
         copied_decays = []
         misses = []
         for decay2copy, decay2becopied in decays2copy.items():
             try:
-                match = self._parsed_decays[name2treepos[decay2becopied]]
+                match = name2tree[decay2becopied]
                 copied_decay = copy.deepcopy(match)
                 copied_decay.children[0].children[0].value = decay2copy
                 copied_decays.append(copied_decay)
@@ -1188,18 +1197,14 @@ The 'CDecay' definition(s) will be ignored ..."""
         # which are defined via ChargeConj statements
         dict_cc_names = self.dict_charge_conjugates()
 
-        # match name -> position in list self._parsed_decays
-        name2treepos = {
-            t.children[0].children[0].value: i
-            for i, t in enumerate(self._parsed_decays)
-        }
+        name2tree = self._first_decay_trees()
 
         trees_to_conjugate = []
         misses = []
         for ccname in mother_names_ccdecays:
             name = find_charge_conjugate_match(ccname, dict_cc_names)
             try:
-                match = self._parsed_decays[name2treepos[name]]
+                match = name2tree[name]
                 trees_to_conjugate.append(match)
             except Exception:  # noqa: BLE001
                 misses.append(ccname)
