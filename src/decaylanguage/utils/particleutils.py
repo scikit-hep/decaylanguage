@@ -59,7 +59,11 @@ def charge_conjugate_name(name: str, is_pdg_name: bool = False) -> str:
             # Convert the EvtGen name back to a PDG name, to match input type
             return EvtGen2PDGNameMap[ccname]
         except MatchingIDNotFound:  # Catch issue in PDG2EvtGenNameMap matching
-            return f"ChargeConj({name})"
+            # Not every particle in the DB has an EvtGen name
+            try:
+                return Particle.from_name(name).invert().name
+            except ParticleNotFound:
+                return f"ChargeConj({name})"
 
     # Dealing only with EvtGen names at this stage
     try:
