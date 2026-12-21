@@ -447,6 +447,7 @@ We hereby acknowledge the contributors that made this project possible ([emoji k
     </tr>
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/shreyasethu"><img src="https://avatars.githubusercontent.com/u/121268262?v=4&size=100" width="100px" height="100px" alt="shreyasethu"/><br /><sub><b>shreyasethu</b></sub></a><br /><a href="https://github.com/scikit-hep/decaylanguage/commits?author=shreyasethu" title="Documentation">📖</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="http://mudassiruddin7.github.io/"><img src="https://avatars.githubusercontent.com/u/145117847?v=4&size=100" width="100px" height="100px" alt="Mudassir Uddin"/><br /><sub><b>Mudassir Uddin</b></sub></a><br /><a href="https://github.com/scikit-hep/decaylanguage/commits?author=Mudassiruddin7" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>
