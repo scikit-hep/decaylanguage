@@ -139,7 +139,7 @@ class Style:
     """
 
     def __init__(self, use_color: bool) -> None:
-        self.use_color = use_color
+        self.use_color: bool = use_color
 
     def color(self, text: str, code: str) -> str:
         if not self.use_color:

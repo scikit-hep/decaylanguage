@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+* CI and tests:
+  - Annotated the remaining untyped public API outside `modeling`, and added a pre-commit hook to enforce full public type coverage.
+
 ## Version 1.2.0 (2026-12-16)
 
 * New API:

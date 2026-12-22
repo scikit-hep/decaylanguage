@@ -82,7 +82,7 @@ class ParticlePropertyError(RuntimeError):
         particle_name: str | None = None,
     ) -> None:
         super().__init__(message)
-        self.particle_name = particle_name
+        self.particle_name: str | None = particle_name
 
 
 class DecayModelError(ValueError):
@@ -98,10 +98,10 @@ class DecayModelError(ValueError):
         path: str | None = None,
     ) -> None:
         super().__init__(message)
-        self.model_name = model_name
-        self.line = line
-        self.column = column
-        self.path = path
+        self.model_name: str | None = model_name
+        self.line: int | None = line
+        self.column: int | None = column
+        self.path: str | None = path
 
 
 class UnknownDecayModelError(DecayModelError):
@@ -1751,7 +1751,7 @@ class DecayModelAliasReplacement(Transformer):  # type: ignore[misc]
 
     def __init__(self, model_alias_defs: dict[str, Any] | None = None) -> None:
         super().__init__()
-        self.define_defs = model_alias_defs or {}
+        self.define_defs: dict[str, Any] = model_alias_defs or {}
 
     def _replacement(self, t: Token) -> Token:
         if t.value not in self.define_defs:
@@ -1812,7 +1812,7 @@ class DecayModelParamValueReplacement(Visitor[Token]):  # type: ignore[misc]
     """
 
     def __init__(self, define_defs: dict[str, Any] | None = None) -> None:
-        self.define_defs = define_defs or {}
+        self.define_defs: dict[str, Any] = define_defs or {}
 
     def _replacement(self, t: Tree) -> None:
         try:
@@ -1878,7 +1878,9 @@ class ChargeConjugateReplacement(Visitor[Token]):  # type: ignore[misc]
     def __init__(self, charge_conj_defs: dict[str, str] | None = None) -> None:
         # Copy the user-provided dict, since it is used internally as a cache.
         # Mutating the caller's dict would silently pollute it.
-        self.charge_conj_defs = dict(charge_conj_defs) if charge_conj_defs else {}
+        self.charge_conj_defs: dict[str, str] = (
+            dict(charge_conj_defs) if charge_conj_defs else {}
+        )
 
     def particle(self, tree: Tree) -> None:
         """

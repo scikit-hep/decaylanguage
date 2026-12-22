@@ -361,10 +361,10 @@ class DecayMode:
         >>> dm.metadata['zfit'] == {'B0': 'gauss'}
         True
         """
-        self.bf = bf
+        self.bf: float = bf
         if daughters is None and "fs" in info:
             daughters = info.pop("fs")
-        self.daughters = DaughtersDict(daughters)
+        self.daughters: DaughtersDict = DaughtersDict(daughters)
 
         self.metadata: dict[str, Any] = {"model": "", "model_params": ""}
         self.metadata.update(**info)
@@ -1019,8 +1019,8 @@ class DecayChain:
         if mother not in decays:
             raise RuntimeError("Input decay modes do not include the mother particle!")
 
-        self.mother = mother
-        self.decays = decays
+        self.mother: str = mother
+        self.decays: dict[str, DecayMode] = decays
 
     @classmethod
     def from_dict(cls, decay_chain_dict: DecayChainDict) -> Self:
