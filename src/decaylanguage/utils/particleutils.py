@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 import re
-from functools import lru_cache
+from functools import cache
 from typing import Any
 
 from particle import Particle, ParticleNotFound
@@ -19,10 +19,8 @@ from particle.converters import (
 from particle.exceptions import MatchingIDNotFound
 from particle.particle.enums import Charge_mapping
 
-cacher = lru_cache(maxsize=None)
 
-
-@cacher
+@cache
 def charge_conjugate_name(name: str, is_pdg_name: bool = False) -> str:
     """
     Return the charge-conjugate particle name matching the given name.
@@ -71,7 +69,7 @@ def charge_conjugate_name(name: str, is_pdg_name: bool = False) -> str:
             return f"ChargeConj({name})"
 
 
-@cacher
+@cache
 def evtgen_name_is_particle(name: str) -> bool:
     """
     Check if an EvtGen name is known to the PDG.

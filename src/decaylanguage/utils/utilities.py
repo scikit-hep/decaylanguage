@@ -93,7 +93,7 @@ class DescriptorFormat:
     }
 
     def __init__(self, decay_pattern: str, sub_decay_pattern: str) -> None:
-        self.new_config = {
+        self.new_config: dict[str, str] = {
             "decay_pattern": decay_pattern,
             "sub_decay_pattern": sub_decay_pattern,
         }

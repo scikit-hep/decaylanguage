@@ -27,14 +27,14 @@ class DecayLanguageDecay(cli.Application):
     )
 
     # pylint: disable-next=arguments-differ
-    def main(self, filename):
+    def main(self, filename: str) -> None:
         if self.generator == "goofit":
             ampgen2goofit(filename)
         elif self.generator == "goofitpy":
             ampgen2goofitpy(filename)
 
 
-def main():
+def main() -> None:
     DecayLanguageDecay.run()
 
 
