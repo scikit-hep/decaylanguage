@@ -127,6 +127,13 @@ Enddecay
     assert p.number_of_decays == 1
 
 
+def test_from_string_without_final_newline() -> None:
+    p = DecFileParser.from_string("Decay pi0\n1.0 gamma gamma PHSP;\nEnddecay")
+    p.parse()
+
+    assert p.list_decay_modes("pi0") == [["gamma", "gamma"]]
+
+
 def test_double_parsing() -> None:
     p = DecFileParser(DIR / "../data/test_example_Dst.dec")
     p.parse()
