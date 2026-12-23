@@ -465,17 +465,26 @@ def test_DecayChain_flatten_mother_in_stable_particles():
     assert dc_flatten.decays["D0"].daughters == DaughtersDict(["pi+", "pi-", "pi0"])
 
 
-def test_DecayChain_flatten_stable_particles_no_substring_match():
-    # stable_particles must not do substring matching:
-    # 'pi' should not make 'pi0'/'pi+' stable.
-    dm1 = DecayMode(0.0124, "K_S0 pi0")
-    dm2 = DecayMode(0.692, "pi+ pi-")
-    dm3 = DecayMode(0.98823, "gamma gamma")
-    dc = DecayChain("D0", {"D0": dm1, "K_S0": dm2, "pi0": dm3})
-    # Passing a string 'pi0 K_S0' must be treated as a collection of two names,
-    # not as a string whose substrings match particle names.
-    dc_flatten = dc.flatten(stable_particles=["pi0", "K_S0"])
-    assert dc_flatten.decays["D0"].daughters == DaughtersDict(["K_S0", "pi0"])
+@pytest.mark.parametrize(
+    "stable_particles", [("K_S0_signal", "pi0"), "K_S0_signal pi0"]
+)
+def test_DecayChain_flatten_stable_particles_no_substring_match(stable_particles):
+    dc = DecayChain(
+        "D0",
+        {
+            "D0": DecayMode(0.5, "K_S0 K_S0_signal pi0"),
+            "K_S0": DecayMode(0.7, "pi+ pi-"),
+            "K_S0_signal": DecayMode(0.7, "pi+ pi-"),
+            "pi0": DecayMode(0.9, "gamma gamma"),
+        },
+    )
+
+    flattened = dc.flatten(stable_particles=stable_particles)
+
+    assert flattened.top_level_decay().daughters == DaughtersDict(
+        ["K_S0_signal", "pi0", "pi+", "pi-"]
+    )
+    assert flattened.bf == approx(0.35)
 
 
 def test_DecayChain_string_repr(dc):
