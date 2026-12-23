@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+* Fix `DecayChain.flatten` treating a particle as stable just because its name
+  is a substring of a name in a space-separated list of stable particles.
+
 ## Version 1.2.0 (2026-12-16)
 
 * New API:

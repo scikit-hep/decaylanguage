@@ -1324,7 +1324,8 @@ class DecayChain:
 
         Parameters
         ----------
-        stable_particles: collection of str, optional, default=()
+        stable_particles: collection of str or str, optional, default=()
+            A string is split into whitespace-separated particle names.
             If provided, ignores the sub-decays of the listed particles,
             considering them as stable. The mother particle is always
             decayed (flattening its own decay is the whole point), so it
@@ -1362,6 +1363,8 @@ class DecayChain:
         vis_bf = self.bf
         fs = DaughtersDict(self.decays[self.mother].daughters)
 
+        if isinstance(stable_particles, str):
+            stable_particles = stable_particles.split()
         if stable_particles:
             # The mother must always be decayed (that is the point of
             # flattening), so it is never treated as stable even if listed.
