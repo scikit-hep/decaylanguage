@@ -378,9 +378,9 @@ class DecFileParser:
         """
         _cls = cls()
         _cls._dec_file_names = ["<dec file input as a string>"]
-        # Apply the same intermediate-"End"-line filtering as the file-based
-        # constructor, so identical content parses the same way either way.
-        _cls._dec_file = _cls._filter_lines(StringIO(filecontent))
+        # Apply the same intermediate-"End"-line filtering and final newline as the
+        # file-based constructor, so identical content parses the same way either way.
+        _cls._dec_file = _cls._filter_lines(StringIO(filecontent)) + "\n"
 
         return _cls
 
