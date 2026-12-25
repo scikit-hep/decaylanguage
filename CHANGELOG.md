@@ -1,5 +1,10 @@
 # Changelog
 
+## WIP - UNRELEASED
+
+* Utility functions:
+  - Fixed `charge_conjugate_name` with `is_pdg_name=True` for particles in the PDG table without an EvtGen name.
+
 ## Version 1.2.0 (2026-12-16)
 
 * New API:

@@ -27,6 +27,10 @@ matches_pdg = (
     ("pi0", "pi0"),
     ("K+", "K-"),
     ("K(S)0", "K(S)0"),
+    # In the PDG table but without an EvtGen name
+    ("K(0)*(700)+", "K(0)*(700)-"),
+    ("K(0)*(700)~0", "K(0)*(700)0"),
+    ("chi(b1)(3P)", "chi(b1)(3P)"),
     ("Unknown", "ChargeConj(Unknown)"),
 )
 
