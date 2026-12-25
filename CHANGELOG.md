@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+* Count only present particles when taking the length of a `DaughtersDict` after signed Counter operations.
+
 ## Version 1.2.0 (2026-12-16)
 
 * New API:

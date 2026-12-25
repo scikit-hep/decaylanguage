@@ -55,6 +55,30 @@ def test_DaughtersDict_len():
     assert len(dd) == 5
 
 
+def test_DaughtersDict_len_counts_only_present_particles():
+    daughters = DaughtersDict("K+ K-", gamma=-2)
+    assert daughters.total() == 0
+    assert daughters.to_list() == ["K+", "K-"]
+    assert len(daughters) == 2
+    assert daughters
+
+
+def test_DaughtersDict_len_after_counter_subtract():
+    daughters = DaughtersDict("K+")
+    daughters.subtract(["gamma", "gamma"])
+    assert daughters["gamma"] == -2
+    assert len(daughters) == 1
+    assert list(daughters) == ["K+"]
+
+
+def test_DaughtersDict_negative_counts_alone_are_empty():
+    daughters = DaughtersDict(gamma=-1)
+    assert daughters["gamma"] == -1
+    assert daughters.to_list() == []
+    assert len(daughters) == 0
+    assert not daughters
+
+
 def test_DaughtersDict_add():
     dd1 = DaughtersDict({"K+": 1, "K-": 2, "pi0": 3})
     dd2 = DaughtersDict({"K+": 1, "K-": 1})

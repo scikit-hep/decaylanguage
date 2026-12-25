@@ -228,9 +228,10 @@ class DaughtersDict(Counter[str]):
 
         Note
         ----
+        Only positive counts contribute, matching iteration over present particles.
         This is generally *not* the number of dictionary elements.
         """
-        return sum(self.values())
+        return sum(count for count in self.values() if count > 0)
 
     def __add__(self, other: Self) -> Self:  # type: ignore[override]
         """
