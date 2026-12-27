@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+* Decay-file parsing and validation:
+  - Ignore directories with a .dec suffix during recursive validation while
+    validating nested decay files without duplicate diagnostics or counts.
+
 ## Version 1.2.0 (2026-12-16)
 
 * New API:
