@@ -183,7 +183,9 @@ def _iter_decay_files(paths: Iterable[Path]) -> Iterable[Path]:
     for path in paths:
         if path.is_dir():
             yield from sorted(
-                item for item in path.rglob("*") if item.suffix.lower() == ".dec"
+                item
+                for item in path.rglob("*")
+                if item.suffix.lower() == ".dec" and not item.is_dir()
             )
         else:
             yield path

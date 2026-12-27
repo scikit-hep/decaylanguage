@@ -307,6 +307,17 @@ def test_validate_files_accepts_directories() -> None:
     assert diagnostics == []
 
 
+@pytest.mark.parametrize("suffix", [".dec", ".DEC"])
+def test_validate_files_ignores_directories_with_decay_suffix(
+    tmp_path: Path, suffix: str
+) -> None:
+    nested = tmp_path / f"archive{suffix}"
+    nested.mkdir()
+    (nested / "valid.dec").write_text("End\n", encoding="utf_8")
+
+    assert validate_files([tmp_path]) == []
+
+
 def test_validate_files_reuses_additional_decay_model_generator() -> None:
     path = DIR / "../data/test_custom_decay_model.dec"
     models = (model for model in ("CUSTOM_MODEL1", "CUSTOM_MODEL2"))
@@ -629,6 +640,33 @@ def test_main_show_ok_counts_expanded_directory_files(
 
     captured = capsys.readouterr()
     assert f"DecayLanguage: {number_of_files} file(s) passed" in captured.err
+
+
+@pytest.mark.parametrize("suffix", [".dec", ".DEC"])
+def test_main_counts_nested_decay_files_once(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], suffix: str
+) -> None:
+    nested = tmp_path / f"archive{suffix}"
+    nested.mkdir()
+    (nested / "valid.dec").write_text("End\n", encoding="utf_8")
+
+    assert main(["--color=never", "--show-ok", str(tmp_path)]) == 0
+    assert "DecayLanguage: 1 file(s) passed" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("suffix", [".dec", ".DEC"])
+def test_main_reports_nested_decay_diagnostics_once(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], suffix: str
+) -> None:
+    nested = tmp_path / f"archive{suffix}"
+    nested.mkdir()
+    (nested / "broken.DEC").write_text(
+        "Decay D0\n-0.5 K- pi+ PHSP;\nEnddecay\nEnd\n", encoding="utf_8"
+    )
+    assert main(["--color=never", str(tmp_path)]) == 1
+    captured = capsys.readouterr()
+    assert "DecayLanguage: 1 diagnostic(s) in 1 file(s)" in captured.err
+    assert captured.err.count("DLP001 parse-error") == 1
 
 
 def test_main_returns_success_for_ignored_diagnostics() -> None:
