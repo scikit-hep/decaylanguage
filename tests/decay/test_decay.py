@@ -335,6 +335,36 @@ def test_DecayChain_from_dict_roundtrip_repeated_subdecay():
     assert DecayChain.from_dict(dc_dict).to_dict() == dc_dict
 
 
+@pytest.mark.parametrize("stable_index", [0, 1])
+def test_DecayChain_from_dict_partly_expanded_daughters(stable_index):
+    dc = DecayChain(
+        "B0", {"B0": DecayMode(0.5, "pi0 pi0"), "pi0": DecayMode(0.75, "gamma gamma")}
+    )
+    chain = dc.to_dict()
+    # Only one pion decays. Expanding both would multiply the BF by 0.75 twice.
+    chain["B0"][0]["fs"][stable_index] = "pi0"
+    with pytest.raises(RuntimeError, match="pi0"):
+        DecayChain.from_dict(chain)
+
+
+def test_DecayChain_from_dict_stable_daughter_in_another_branch():
+    dc = DecayChain(
+        "B0",
+        {
+            "B0": DecayMode(0.5, "D0 pi0"),
+            "D0": DecayMode(0.25, "K_S0 pi0"),
+            "pi0": DecayMode(0.75, "gamma gamma"),
+        },
+    )
+    chain = dc.to_dict()
+    assert DecayChain.from_dict(chain).visible_bf == 0.5 * 0.25 * 0.75**2
+
+    # Keep the pi0 from D0 stable while the direct pi0 still decays.
+    chain["B0"][0]["fs"][0] = {"D0": [dc.decays["D0"].to_dict()]}
+    with pytest.raises(RuntimeError, match="pi0"):
+        DecayChain.from_dict(chain)
+
+
 def test_DecayChain_constructor_from_dict_multiple_final_states():
     dc_dict = {
         "MyD-": [

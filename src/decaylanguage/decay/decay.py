@@ -639,14 +639,11 @@ def _has_no_subdecay(ds: list[Any]) -> bool:
 
 def _build_decay_modes(
     decay_modes: dict[str, DecayMode], dc_dict: DecayChainDict
-) -> None:
+) -> set[str]:
     """
     Internal recursive function that identifies and creates all ``DecayMode`` instances
     effectively contained in the dict representation of a ``DecayChain``,
     which is for example the format returned by ``DecFileParser.build_decay_chains(...)``,
-
-    Given the input dict representation of a ``DecayChain``
-    it returns a dict of mother particles and their final states as ``DecayMode`` instances.
 
     Parameters
     ----------
@@ -655,6 +652,11 @@ def _build_decay_modes(
         built from the input decay chain dictionary.
     dc_dict: dict
         The input decay chain dictionary.
+
+    Returns
+    -------
+    set[str]
+        Names of particles appearing without a sub-decay in this subtree.
 
     Raises
     ------
@@ -683,7 +685,8 @@ def _build_decay_modes(
     ... }
     >>> # It provides
     >>> decay_modes = {}
-    >>> _build_decay_modes(decay_modes, dc_dict)
+    >>> sorted(_build_decay_modes(decay_modes, dc_dict))
+    ['K+', 'pi-']
     >>> decay_modes
     {'anti-D0': <DecayMode: daughters=K+ pi-, BF=1.0>}
 
@@ -716,6 +719,7 @@ def _build_decay_modes(
     """
     mother = next(iter(dc_dict.keys()))
     dms = dc_dict[mother]
+    stable_particles: set[str] = set()
 
     def _set_decay_mode(mother: str, decay_mode: DecayMode) -> None:
         # Single decay chains are allowed, which means a particle
@@ -738,6 +742,7 @@ def _build_decay_modes(
 
         assert isinstance(fs, list)
         if _has_no_subdecay(fs):
+            stable_particles.update(fs)
             _set_decay_mode(mother, DecayMode.from_dict(dm))
         else:
             d = deepcopy(dm)
@@ -749,10 +754,14 @@ def _build_decay_modes(
                     # store the present decay mode ignoring sub-decays
                     fs_local[i] = next(iter(ifs.keys()))
                     # Recursively continue ...
-                    _build_decay_modes(decay_modes, fs[i])
+                    stable_particles.update(_build_decay_modes(decay_modes, fs[i]))
+                else:
+                    stable_particles.add(ifs)
             # Create the decay mode now that none of its particles
             # has a sub-decay
             _set_decay_mode(mother, DecayMode.from_dict(d))
+
+    return stable_particles
 
 
 T = typing.TypeVar("T")
@@ -1044,7 +1053,8 @@ class DecayChain:
         ------
         RuntimeError
             If the input dictionary does not have exactly one key (the mother
-            particle), or if it is not a single decay chain.
+            particle), or if it is not a single decay chain. All occurrences
+            of a particle name must be stable or share the same sub-decay.
         """
         try:
             assert len(decay_chain_dict.keys()) == 1
@@ -1053,7 +1063,13 @@ class DecayChain:
 
         decay_modes: dict[str, DecayMode] = {}
         mother = next(iter(decay_chain_dict.keys()))
-        _build_decay_modes(decay_modes, decay_chain_dict)
+        stable_particles = _build_decay_modes(decay_modes, decay_chain_dict)
+        # The name-keyed map would apply a sub-decay to every occurrence.
+        if mixed := stable_particles.intersection(decay_modes):
+            raise RuntimeError(
+                "Input is not a single decay chain! Found both stable and "
+                f"decaying occurrences of {', '.join(sorted(mixed))}."
+            )
 
         return cls(mother, decay_modes)
 

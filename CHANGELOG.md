@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+* Reject ambiguous partial expansions of repeated particles in `DecayChain.from_dict`.
+
 ## Version 1.2.0 (2026-12-16)
 
 * New API:
